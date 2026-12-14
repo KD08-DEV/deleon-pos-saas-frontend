@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDishes, deleteDish } from "../../https";
 import { useSelector } from "react-redux";
@@ -18,7 +19,7 @@ export default function DishList() {
         mutationFn: (id) => deleteDish(id),
         onSuccess: () => {
             queryClient.invalidateQueries(["dishes", tenantId]);
-            enqueueSnackbar("Plato eliminado exitosamente", { variant: "success" });
+            enqueueSnackbar(term("Plato eliminado exitosamente"), { variant: "success" });
         },
         onError: (error) => {
             const msg = error?.response?.data?.message || "Error al eliminar plato";

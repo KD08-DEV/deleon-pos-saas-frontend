@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
     // src/components/invoice/Invoice.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { invoiceLineBreakdown } from "../../lib/invoiceExtras";
@@ -436,7 +437,7 @@ const ECF_STATUS_LABELS = {
     const tableName =
         order?.tableName ||
         order?.table?.name ||
-        (tableObj?.tableNo ? `Mesa ${tableObj.tableNo}` : "") ||
+        (tableObj?.tableNo ? term(`Mesa ${tableObj.tableNo}`) : "") ||
         (typeof order?.table === "string" ? order.table : "") ||
         "";
 

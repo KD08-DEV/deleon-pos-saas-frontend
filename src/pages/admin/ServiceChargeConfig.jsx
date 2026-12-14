@@ -5,6 +5,7 @@ import {
     Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import useTenant from "../../hooks/useTenant";
 
 function makeChargeId() {
     if (
@@ -371,6 +372,9 @@ export default function ServiceChargeConfig({
         );
     };
 
+    // Comercios (minimarket, tienda, colmado): no se cobra propina legal.
+    const { isRetail } = useTenant();
+
     const hasLegalTip =
         charges.some(
             (charge) =>
@@ -443,8 +447,15 @@ export default function ServiceChargeConfig({
 
                 {/* BOTONES */}
 
+                {isRetail && (
+                    <p className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-200">
+                        {t("serviceChargeConfig.retailNoLegalTip", "Este negocio está configurado como Comercio: la propina legal no se cobra ni se muestra en la cuenta.")}
+                    </p>
+                )}
+
                 <div className="flex flex-col sm:flex-row gap-3">
 
+                    {!isRetail && (
                     <button
                         type="button"
 
@@ -478,6 +489,7 @@ export default function ServiceChargeConfig({
                         }
 
                     </button>
+                    )}
 
 
                     <button

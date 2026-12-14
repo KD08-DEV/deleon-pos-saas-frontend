@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { IoMdClose } from "react-icons/io";
@@ -52,7 +53,7 @@ const DishModal = ({ setIsDishesModalOpen }) => {
         mutationFn: (formData) => addDish(formData, tenantId),
         onSuccess: (res) => {
             setIsDishesModalOpen(false);
-            enqueueSnackbar(res?.data?.message || "Plato agregado.", { variant: "success" });
+            enqueueSnackbar(term(res?.data?.message || "Plato agregado."), { variant: "success" });
         },
         onError: (error) => {
             const msg = error?.response?.data?.message || "Error adding dish";
@@ -150,7 +151,7 @@ const DishModal = ({ setIsDishesModalOpen }) => {
                                     className="w-full appearance-none rounded-xl bg-[#0b0b0b] border border-gray-800 px-4 py-3 text-white
                  focus:outline-none focus:ring-2 focus:ring-sky-500/40"
                                 >
-                                    <option className="bg-[#0b0b0b] text-white" value="unit">Unidad / Plato</option>
+                                    <option className="bg-[#0b0b0b] text-white" value="unit">{term("Unidad / Plato")}</option>
                                     <option className="bg-[#0b0b0b] text-white" value="weight">Libra / Peso</option>
                                 </select>
 

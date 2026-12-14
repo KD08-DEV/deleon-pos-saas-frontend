@@ -57,6 +57,19 @@ const SuperAdminTenants = () => {
             showToast(err?.response?.data?.message || "Could not change country/language");
         }
     };
+    // Restaurante/Cafetería o Comercio (minimarket, tienda, colmado): cambia el
+    // vocabulario del sistema (Mesas → Mostradores, Platos → Productos...) y oculta
+    // lo que es solo de restaurante (propina legal, cocina).
+    const changeBusinessType = async (tenant, businessType) => {
+        const label = businessType === "retail" ? "Comercio (minimarket, tienda, colmado)" : "Restaurante / Cafetería";
+        if (!window.confirm(`¿Cambiar "${tenant.name}" a ${label}? Sus usuarios verán los nombres nuevos al recargar la página.`)) return;
+        try {
+            await api.patch(`/api/superadmin/tenants/${tenant.tenantId}/business-type`, { businessType });
+            fetchTenants();
+        } catch (err) {
+            showToast(err?.response?.data?.message || "No se pudo cambiar el tipo de negocio");
+        }
+    };
     const changePlan = async (tenantId, plan) => {
         try {
             await api.patch(`/api/superadmin/tenants/${tenantId}/plan`, {
@@ -120,7 +133,7 @@ const SuperAdminTenants = () => {
             <table className="w-full min-w-[1100px] bg-gray-900 rounded-xl overflow-hidden table-fixed">
                 <thead className="bg-gray-800 text-left">
                 <tr className="text-sm text-gray-200">
-                    <th className="p-3 w-[180px]">Company</th>
+                    <th className="p-3 w-[220px]">Company / Tipo</th>
                     <th className="p-3">Tenant ID</th>
                     <th className="p-3 w-[140px]">Plan</th>
                     <th className="p-3 w-[160px]">Country / Language</th>
@@ -136,7 +149,18 @@ const SuperAdminTenants = () => {
                         key={t._id}
                         className="border-b border-gray-800 hover:bg-gray-800/40 transition-colors align-middle"
                     >
-                        <td className="p-3 text-gray-100 font-medium truncate">{t.name}</td>
+                        <td className="p-3 text-gray-100 font-medium">
+                            <p className="truncate">{t.name}</p>
+                            <select
+                                aria-label="Tipo de negocio"
+                                value={t.businessType === "retail" ? "retail" : "restaurant"}
+                                onChange={(e) => changeBusinessType(t, e.target.value)}
+                                className="mt-1 w-full rounded bg-gray-800 text-xs font-normal"
+                            >
+                                <option value="restaurant">Restaurante / Cafetería</option>
+                                <option value="retail">Comercio (minimarket, tienda, colmado)</option>
+                            </select>
+                        </td>
 
                         <td className="p-3 text-xs text-gray-300 break-all">
                             {t.tenantId}

@@ -1,3 +1,4 @@
+import { term } from "../lib/businessTerms";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import BottomNav from "../components/shared/BottomNav";
@@ -614,7 +615,7 @@ const Menu = () => {
         if (!order?.tableReleasedAt) return;
         dispatch(removeAllItems());
         dispatch(clearDraftContext());
-        enqueueSnackbar("Esta mesa ya fue liberada. Inicia un nuevo consumo desde Mesas.", { variant: "info" });
+        enqueueSnackbar(term("Esta mesa ya fue liberada. Inicia un nuevo consumo desde Mesas."), { variant: "info" });
         navigate(TABLES_ROUTE, { replace: true });
     }, [order?.tableReleasedAt, dispatch, navigate, enqueueSnackbar]);
 

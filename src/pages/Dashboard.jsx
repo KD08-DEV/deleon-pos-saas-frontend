@@ -1,3 +1,4 @@
+import { term } from "../lib/businessTerms";
 import React, { useState, useEffect } from "react";
 import { MdTableBar, MdCategory } from "react-icons/md";
 import {BiError, BiErrorAlt, BiErrorCircle, BiSolidCategory, BiSolidDish, BiSolidExit} from "react-icons/bi";
@@ -9,10 +10,10 @@ import RemoveTableModal from "../components/tables/removeTableModal";
 import RemoveDishModal from "../components/dish/removeDishModal.jsx";
 
 const buttons = [
-  { label: "Agregar Mesa", icon: <MdTableBar />, action: "table" },
-  { label: "Remover Mesa", icon: <BiErrorAlt />, action: "removeTable" },
-  { label: "Agregar Platos", icon: <BiSolidDish />, action: "dishes" },
-  { label: "Remover/Editar Platos", icon: <BiErrorAlt/>, action: "removeDish" },
+  { get label() { return term("Agregar Mesa"); }, icon: <MdTableBar />, action: "table" },
+  { get label() { return term("Remover Mesa"); }, icon: <BiErrorAlt />, action: "removeTable" },
+  { get label() { return term("Agregar Platos"); }, icon: <BiSolidDish />, action: "dishes" },
+  { get label() { return term("Remover/Editar Platos"); }, icon: <BiErrorAlt/>, action: "removeDish" },
 
 ];
 

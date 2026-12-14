@@ -1,3 +1,4 @@
+import { term } from "../lib/businessTerms";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
     formatCurrency,
@@ -257,7 +258,7 @@ const CustomerDisplay = () => {
                         </div>
 
                         <div className="cd-order-meta">
-                            <span>Mesa / Orden</span>
+                            <span>{term("Mesa / Orden")}</span>
                             <strong>{orderLabel}</strong>
                             <em className={`cd-status-pill cd-status-${status}`}>
                                 {statusLabel}

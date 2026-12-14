@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addDish } from "../../https";
@@ -17,7 +18,7 @@ export default function DishForm({ onClose }) {
             queryClient.invalidateQueries(["dishes", tenantId]);
             setForm({ name: "", price: "", category: "", sellMode: "unit" });
             setImage(null);
-            enqueueSnackbar(res?.data?.message || "Plato agregado exitosamente", { variant: "success" });
+            enqueueSnackbar(term(res?.data?.message || "Plato agregado exitosamente"), { variant: "success" });
             onClose();
         },
         onError: (error) => {
@@ -60,7 +61,7 @@ export default function DishForm({ onClose }) {
                 </button>
 
                 <h2 className="text-2xl font-semibold text-[#f5f5f5] mb-6 text-center">
-                    Agregar Plato
+                    {term("Agregar Plato")}
                 </h2>
 
                 <form onSubmit={handleSubmit} className="space-y-3">

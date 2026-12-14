@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -254,7 +255,7 @@ export default function TableAccountsActions({ table, variant = "split", onOpenO
         <div className="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#111214] text-white p-5 shadow-2xl space-y-4" onMouseDown={(e) => e.stopPropagation()}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-bold text-lg">Dividir cuenta · Mesa {table?.tableNo}</h3>
+              <h3 className="font-bold text-lg">Dividir cuenta · {term("Mesa")} {table?.tableNo}</h3>
               <p className="text-xs text-white/60 mt-1">Selecciona la cuenta de origen y las cantidades que pasarán a una nueva cuenta.</p>
             </div>
             <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/80 hover:bg-white/10" onClick={() => setShowSplit(false)} disabled={busy}>Cerrar</button>

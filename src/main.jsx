@@ -14,6 +14,8 @@ import { setupServiceWorkerAutoUpdate } from "./utils/swAutoUpdate.js";
 
 import LanguageSync
     from "./i18n/LanguageSync.jsx";
+import BusinessTypeSync
+    from "./i18n/BusinessTypeSync.jsx";
 
 // Borra exclusivamente restos de cache API anteriores, sin borrar el shell offline.
 purgeLegacyApiCaches().catch((error) =>
@@ -36,6 +38,7 @@ createRoot(document.getElementById("root")).render(
     <ThemeProvider>
       <Provider store={store}>
           <LanguageSync />
+          <BusinessTypeSync />
         <SnackbarProvider autoHideDuration={3000}>
           <QueryClientProvider client={queryClient} >
             <App />

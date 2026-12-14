@@ -408,7 +408,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
 
 
     // Tenant Info
-    const { tenantInfo } = useTenant();
+    const { tenantInfo, isRetail } = useTenant();
 
     const tenantFeatures =
         tenantInfo?.features ||
@@ -476,7 +476,9 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
     const canUseCreditSales=creditAccess.data?.canCreateCredit===true&&!creditAccess.isError;
 
     const discountEnabledByTenant = tenantFeatures?.discount?.enabled === true;
+    // En comercios (minimarket, tienda, colmado) no se pide propina.
     const tipEnabledByTenant =
+        !isRetail &&
         tenantFeatures
             ?.tip
             ?.enabled !==
@@ -1809,8 +1811,9 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
         for (const item of items || []) {
             let area = String(item?.productionArea || "kitchen").trim().toLowerCase();
 
-            // Todo lo que no sea bar se va a cocina por defecto
-            if (area !== "bar" && area !== "kitchen") {
+            // Comercio: un solo ticket de pedido (no hay cocina ni bar).
+            // Restaurante: todo lo que no sea bar se va a cocina por defecto.
+            if (isRetail || (area !== "bar" && area !== "kitchen")) {
                 area = "kitchen";
             }
 
@@ -3390,7 +3393,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                         />
                     </div>
                 )}
-                {tenantInfo?.features?.serviceCharges?.enabled && tenantInfo.features.serviceCharges.charges?.some(charge => charge.active !== false && charge.code === "LEGAL_TIP") && (
+                {!isRetail && tenantInfo?.features?.serviceCharges?.enabled && tenantInfo.features.serviceCharges.charges?.some(charge => charge.active !== false && charge.code === "LEGAL_TIP") && (
                     <div className="flex items-center justify-between mt-3">
                         <span className="text-xs text-[#ababab]">Propina legal</span>
                         <Switch checked={legalTipEnabled} onChange={setLegalTipEnabled} label="Propina legal" />

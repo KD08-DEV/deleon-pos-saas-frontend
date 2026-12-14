@@ -123,7 +123,7 @@ const MenuManagement = ({ currentUser }) => {
                 state.user.userData
         );
 
-    const { tenantInfo } =
+    const { tenantInfo, isRetail } =
         useTenant();
 
     const localization =
@@ -1455,6 +1455,8 @@ const MenuManagement = ({ currentUser }) => {
                                 />
                             </div>
 
+                            {/* Comercio: no hay cocina ni bar; todo sale en un solo ticket de pedido. */}
+                            {!isRetail && (
                             <div>
                                 <label className="text-sm text-gray-400 mb-1 block">{t(
                                     "menuManagement.fields.productionArea"
@@ -1488,6 +1490,7 @@ const MenuManagement = ({ currentUser }) => {
                                     )}
                                 </p>
                             </div>
+                            )}
                             {/* Categoría */}
                             <div className="rounded-2xl border border-gray-800/60 bg-[#111111] p-4">
                                 <div className="flex items-start justify-between gap-3 mb-3">

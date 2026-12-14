@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTables, deleteTable } from "../../https";
@@ -51,7 +52,7 @@ const RemoveTableModal = ({ setIsRemoveTableModalOpen }) => {
                 </button>
 
                 <h2 className="text-2xl font-semibold text-[#f5f5f5] mb-6 text-center">
-                    Remover Mesa
+                    {term("Remover Mesa")}
                 </h2>
 
                 {isLoading ? (

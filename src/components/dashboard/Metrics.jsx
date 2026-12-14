@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getOrders, getDishes, getTables } from "../../https";
@@ -229,9 +230,9 @@ const Metrics = () => {
 
     const itemsData = [
         { title: "Categorias Totales", value: 8, color: "#8B5CF6", percentage: "+12%" },
-        { title: "Platos Totales", value: dishes.length, color: "#16A34A", percentage: "+5%" },
+        { title: term("Platos Totales"), value: dishes.length, color: "#16A34A", percentage: "+5%" },
         { title: "Ordenes Activas", value: totalActiveOrders, color: "#048bca", percentage: "+9%" },
-        { title: "Mesas Totales", value: tables.length, color: "#9333EA", percentage: "+3%" },
+        { title: term("Mesas Totales"), value: tables.length, color: "#9333EA", percentage: "+3%" },
     ];
 
     // 6) UI del selector

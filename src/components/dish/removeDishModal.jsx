@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDishes, deleteDish } from "../../https";
@@ -28,7 +29,7 @@ const RemoveDishModal = ({ setIsRemoveDishModalOpen }) => {
     const mutation = useMutation({
         mutationFn: (id) => deleteDish(id),
         onSuccess: () => {
-            enqueueSnackbar("Plato eliminado exitosamente", { variant: "success" });
+            enqueueSnackbar(term("Plato eliminado exitosamente"), { variant: "success" });
             queryClient.invalidateQueries({ queryKey: ["dishes", tenantId] });
             queryClient.refetchQueries({ queryKey: ["dishes", tenantId], type: "active" });
             setIsRemoveDishModalOpen(false);
@@ -56,7 +57,7 @@ const RemoveDishModal = ({ setIsRemoveDishModalOpen }) => {
                     </button>
 
                     <h2 className="text-2xl font-semibold text-[#f5f5f5] mb-6 text-center">
-                        Gestionar Platos
+                        {term("Gestionar Platos")}
                     </h2>
 
                     {isLoading ? (

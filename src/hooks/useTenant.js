@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import { BUSINESS_TYPES, getBusinessType } from "../lib/businessTerms";
 
 export default function useTenant() {
     // Soporta varias estructuras de store por si cambiaste reducers
@@ -17,5 +18,9 @@ export default function useTenant() {
         name: tenant?.name || null,
         plan: tenant?.plan || null,
         status: tenant?.status || null,
+
+        // Restaurante/Cafetería o Comercio (minimarket, tienda, colmado).
+        businessType: getBusinessType(tenant),
+        isRetail: getBusinessType(tenant) === BUSINESS_TYPES.RETAIL,
     };
 }

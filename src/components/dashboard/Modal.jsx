@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { IoMdClose } from "react-icons/io";
@@ -53,7 +54,7 @@ const Modal = ({ setIsTableModalOpen }) => {
         {/* Modal Header */}
 
         <div className="flex justify-between item-center mb-4">
-          <h2 className="text-[#f5f5f5] text-xl font-semibold">Agregar Mesa</h2>
+          <h2 className="text-[#f5f5f5] text-xl font-semibold">{term("Agregar Mesa")}</h2>
           <button
             onClick={handleCloseModal}
             className="text-[#f5f5f5] hover:text-red-500"

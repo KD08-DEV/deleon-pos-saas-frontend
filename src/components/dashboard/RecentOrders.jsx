@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React from "react";
 import {
     keepPreviousData,
@@ -102,7 +103,7 @@ const RecentOrders = () => {
                         <th className="p-3 whitespace-nowrap">Status</th>
                         <th className="p-3 whitespace-nowrap">Hora & Fecha</th>
                         <th className="p-3 whitespace-nowrap">Articulos</th>
-                        <th className="p-3 whitespace-nowrap">No Mesa</th>
+                        <th className="p-3 whitespace-nowrap">{term("No Mesa")}</th>
                         <th className="p-3 whitespace-nowrap">Total</th>
                         <th className="p-3 text-center whitespace-nowrap">
                             Metodo de pago

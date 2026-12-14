@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useQueryClient } from "@tanstack/react-query";
@@ -32,10 +33,10 @@ export default function MoveTableAction({ table, tables, onDone, onBusyChange })
     return <>
         <button type="button" aria-expanded={open} disabled={busy} className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#38bdf8]/60 text-[#38bdf8] bg-[#38bdf8]/5 hover:bg-[#38bdf8]/10 whitespace-nowrap shadow-sm disabled:opacity-50" onClick={() => setOpen(!open)}>Cambiar de mesa</button>
         {open && <div className="order-last w-full rounded-xl border border-white/10 bg-[#1a1a1a] p-3">
-            <label className="block text-sm text-white" htmlFor="move-target-table">Mesa de destino</label>
+            <label className="block text-sm text-white" htmlFor="move-target-table">{term("Mesa de destino")}</label>
             <select id="move-target-table" value={target} disabled={busy} onChange={e => setTarget(e.target.value)} className="mt-2 w-full rounded-lg bg-[#242424] p-3 text-white">
                 <option value="">Selecciona una mesa disponible</option>
-                {available.map(item => <option key={item._id} value={item._id}>{item.area || "General"} — Mesa {item.tableNo}</option>)}
+                {available.map(item => <option key={item._id} value={item._id}>{item.area || "General"} — {term("Mesa")} {item.tableNo}</option>)}
             </select>
             {!available.length && <p className="mt-2 text-sm text-white/70">No hay mesas disponibles.</p>}
             {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}

@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { IoMdClose } from "react-icons/io";
@@ -117,7 +118,7 @@ const EditDishModal = ({ dish, onClose }) => {
             return updateDish(dishId, fd);
         },
         onSuccess: (res) => {
-            enqueueSnackbar(res?.data?.message || "Plato actualizado exitosamente", { variant: "success" });
+            enqueueSnackbar(term(res?.data?.message || "Plato actualizado exitosamente"), { variant: "success" });
             qc.invalidateQueries({ queryKey: ["dishes", tenantId] });
             qc.refetchQueries({ queryKey: ["dishes", tenantId], type: "active" });
             onClose?.();
@@ -190,7 +191,7 @@ const EditDishModal = ({ dish, onClose }) => {
                                     className="w-full appearance-none rounded-xl bg-[#0b0b0b] border border-gray-800 px-4 py-3 text-white
                   focus:outline-none focus:ring-2 focus:ring-sky-500/40"
                                 >
-                                    <option className="bg-[#0b0b0b] text-white" value="unit">Unidad / Plato</option>
+                                    <option className="bg-[#0b0b0b] text-white" value="unit">{term("Unidad / Plato")}</option>
                                     <option className="bg-[#0b0b0b] text-white" value="weight">Libra / Peso</option>
                                 </select>
                                 <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-gray-400">▼</div>

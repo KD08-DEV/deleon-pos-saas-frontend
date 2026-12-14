@@ -1,3 +1,4 @@
+import { term } from "../../lib/businessTerms";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -74,7 +75,7 @@ export default function BranchesManagement({ isOwner = false }) {
           throw e;
         }
       }
-      setInfo(mode === "shared" ? L("Catálogo sincronizado; stock y precios locales son independientes.", "Catalog synced; local stock and prices remain independent.") : L("Menú independiente", "Independent menu"));
+      setInfo(mode === "shared" ? L("Catálogo sincronizado; stock y precios locales son independientes.", "Catalog synced; local stock and prices remain independent.") : term(L("Menú independiente", "Independent menu")));
       await refetch();
     } catch (e) { setError(e.response?.data?.message || e.response?.data?.code || e.message); }
     finally { setBusyId(""); }
@@ -95,7 +96,7 @@ export default function BranchesManagement({ isOwner = false }) {
     setBusyId(branch.clientId); setError(""); setInfo("");
     try {
       const r = (await api.post(`/api/clients/${encodeURIComponent(branch.clientId)}/menu/sync`)).data;
-      setInfo(`${L("Platos creados", "Created")}: ${r.created} · ${L("actualizados", "updated")}: ${r.updated}. ${r.note || ""}`);
+      setInfo(`${term(L("Platos creados", "Created"))}: ${r.created} · ${L("actualizados", "updated")}: ${r.updated}. ${r.note || ""}`);
     } catch (e) { setError(e.response?.data?.message || e.response?.data?.code || e.message); }
     finally { setBusyId(""); }
   }
@@ -122,7 +123,7 @@ export default function BranchesManagement({ isOwner = false }) {
       {branches.map(branch => <div key={branch.clientId} className="rounded-xl border border-gray-700 bg-[#171717] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0"><div className="font-semibold">{branch.name} {branch.clientId === currentBranch && <span className="text-xs text-emerald-400">({L("actual", "current")})</span>}</div>
           <p className="text-xs text-gray-400">{branch.address || "—"} · {branch.phone || "—"}</p>
-          <p className="text-xs text-gray-500">{L("Menú", "Menu")}: {branch.menuMode === "shared" ? L("compartido", "shared") : L("independiente", "independent")}</p>
+          <p className="text-xs text-gray-500">{term(L("Menú", "Menu"))}: {branch.menuMode === "shared" ? L("compartido", "shared") : L("independiente", "independent")}</p>
           <p className="text-xs text-sky-300">{branch.ecf?.enabled
             ? L("e-CF: activado para esta sede (sujeto a permisos y sandbox)", "e-CF: enabled for this branch (sandbox controls apply)")
             : L("e-CF: desactivado para esta sede", "e-CF: disabled for this branch")}</p>
