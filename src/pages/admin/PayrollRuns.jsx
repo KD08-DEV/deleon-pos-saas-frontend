@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, {
     useEffect,
     useMemo,
@@ -496,11 +497,11 @@ export default function PayrollRuns() {
         runId
     ) {
         if (
-            !window.confirm(
-                t(
+            !(await confirmDialog({
+                message: t(
                     "payrollRuns.confirmPost"
-                )
-            )
+                ),
+            }))
         ) {
             return;
         }

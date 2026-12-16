@@ -1,4 +1,5 @@
 // src/pages/admin/Suppliers.jsx
+import { confirmDialog } from "../../lib/dialogs";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -450,16 +451,17 @@ const Suppliers = () => {
 
                                     <button
                                         type="button"
-                                        onClick={() => {
+                                        onClick={async () => {
                                             if (
-                                                window.confirm(
-                                                    t(
+                                                await confirmDialog({
+                                                    danger: true,
+                                                    message: t(
                                                         "suppliers.confirmDelete",
                                                         {
                                                             name: supplier.name,
                                                         }
-                                                    )
-                                                )
+                                                    ),
+                                                })
                                             ) {
                                                 deleteMutation.mutate(
                                                     supplier._id

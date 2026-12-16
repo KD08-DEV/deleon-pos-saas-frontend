@@ -1,3 +1,4 @@
+import { alertDialog } from "../../lib/dialogs";
 import React, {
     useEffect,
     useMemo,
@@ -897,11 +898,7 @@ export default function SplitBillModal({
             if (
                 !validateAllAllocated()
             ) {
-                window.alert(
-                    t(
-                        "splitBilling.validation.allocateAll"
-                    )
-                );
+                void alertDialog({ message: t("splitBilling.validation.allocateAll") });
 
                 return;
             }

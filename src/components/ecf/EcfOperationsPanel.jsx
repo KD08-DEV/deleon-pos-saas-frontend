@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { enqueueSnackbar } from "notistack";
@@ -85,11 +86,11 @@ export default function EcfOperationsPanel() {
         },
     });
 
-    const submitAnnulment = () => {
+    const submitAnnulment = async () => {
         const desde = form.desde.trim();
         const hasta = (form.hasta.trim() || desde);
         if (!desde) return enqueueSnackbar("Escribe la secuencia desde.", { variant: "warning" });
-        const ok = window.confirm(`Vas a anular E${form.tipo} desde ${desde} hasta ${hasta}. Esas secuencias no se podrán usar nunca. ¿Continuar?`);
+        const ok = await confirmDialog({ title: "¿Anular secuencias e-CF?", message: `Vas a anular E${form.tipo} desde ${desde} hasta ${hasta}. Esas secuencias no se podrán usar nunca.`, confirmText: "Sí, anular", danger: true });
         if (ok) annulMutation.mutate({ confirm: true, ranges: [{ tipo: form.tipo, desde, hasta }] });
         return undefined;
     };

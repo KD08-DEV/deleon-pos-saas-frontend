@@ -1,4 +1,5 @@
 // src/pages/admin/components/MermaPanel.jsx
+import { alertDialog } from "../../lib/dialogs";
 import React, { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -259,13 +260,13 @@ export default function MermaPanel() {
                 null;
 
             if (!chosen?._id) {
-                alert("Busca y selecciona un producto (plato) para el lote.");
+                void alertDialog({ message: "Busca y selecciona un producto (plato) para el lote." });
                 return;
             }
 
             const rawQty = Number(String(rawQtyInput).replace(/[^\d.-]/g, ""));
             if (!Number.isFinite(rawQty) || rawQty <= 0) {
-                alert("Cantidad cruda inválida.");
+                void alertDialog({ message: "Cantidad cruda inválida." });
                 return;
             }
 
@@ -288,18 +289,18 @@ export default function MermaPanel() {
 
         if (mermaMode === "close") {
             if (!batchToClose?._id) {
-                alert("No se encontró el lote.");
+                void alertDialog({ message: "No se encontró el lote." });
                 return;
             }
 
             const rawQty = safeNumber(batchToClose?.rawQty);
             const finalQty = Number(String(finalQtyInput).replace(/[^\d.-]/g, ""));
             if (!Number.isFinite(finalQty) || finalQty < 0) {
-                alert("Cantidad final inválida.");
+                void alertDialog({ message: "Cantidad final inválida." });
                 return;
             }
             if (finalQty > rawQty) {
-                alert("La cantidad final no puede ser mayor que la cruda.");
+                void alertDialog({ message: "La cantidad final no puede ser mayor que la cruda." });
                 return;
             }
 

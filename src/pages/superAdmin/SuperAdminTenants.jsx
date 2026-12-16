@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, { useEffect, useState } from "react";
 import api from "@/lib/api";
 import FiscalArchivePanel from "@/components/superAdmin/FiscalArchivePanel.jsx";
@@ -62,7 +63,7 @@ const SuperAdminTenants = () => {
     // lo que es solo de restaurante (propina legal, cocina).
     const changeBusinessType = async (tenant, businessType) => {
         const label = businessType === "retail" ? "Comercio (minimarket, tienda, colmado)" : "Restaurante / Cafetería";
-        if (!window.confirm(`¿Cambiar "${tenant.name}" a ${label}? Sus usuarios verán los nombres nuevos al recargar la página.`)) return;
+        if (!(await confirmDialog({ title: "¿Cambiar el tipo de negocio?", message: `"${tenant.name}" pasará a ${label}. Sus usuarios verán los nombres nuevos al recargar la página.`, confirmText: "Sí, cambiar" }))) return;
         try {
             await api.patch(`/api/superadmin/tenants/${tenant.tenantId}/business-type`, { businessType });
             fetchTenants();

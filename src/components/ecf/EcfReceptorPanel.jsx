@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { enqueueSnackbar } from "notistack";
@@ -115,8 +116,8 @@ export default function EcfReceptorPanel() {
         }
     };
 
-    const confirmRotate = () => {
-        if (window.confirm("Al cambiar la clave cambian las URL. Tendrás que actualizarlas en el portal de la DGII. ¿Continuar?")) {
+    const confirmRotate = async () => {
+        if (await confirmDialog({ title: "¿Cambiar la clave del receptor?", message: "Al cambiar la clave cambian las URL. Tendrás que actualizarlas en el portal de la DGII.", confirmText: "Sí, cambiar", danger: true })) {
             configMutation.mutate({ action: "rotate" });
         }
     };

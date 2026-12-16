@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
@@ -236,8 +237,8 @@ export default function InventoryLotsPanel({ tenantId, canUseInventory, localiza
                                                 <button
                                                     type="button"
                                                     disabled={discardMutation.isPending}
-                                                    onClick={() => {
-                                                        if (window.confirm(t("inventoryPage.lots.confirmDiscard", { qty: fmtQty(lot.qtyRemaining), unit: lot.unit || "", name: lot.itemName }))) {
+                                                    onClick={async () => {
+                                                        if (await confirmDialog({ danger: true, message: t("inventoryPage.lots.confirmDiscard", { qty: fmtQty(lot.qtyRemaining), unit: lot.unit || "", name: lot.itemName }) })) {
                                                             discardMutation.mutate(lot._id);
                                                         }
                                                     }}

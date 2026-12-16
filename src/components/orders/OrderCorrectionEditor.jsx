@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -53,7 +54,7 @@ export default function OrderCorrectionEditor({order,onClose,onSaved,initialValu
  const runPreview=async()=>{if(requestLock.current)return;requestLock.current=true;setBusy(true);setError("");setPreview(null);try{const r=await api.post(`/api/order/${order._id}/correction/preview`,payload());setPreview(r.data?.data);setSettlementConfirmed(false);}catch(e){setPreview(null);setError(humanError(e?.response?.data?.code||text.previewError));}finally{requestLock.current=false;setBusy(false);}};
  const save=async()=>{if(requestLock.current||!preview?.canApply||reason.trim().length<8||(preview.requiresSettlement&&!settlementConfirmed))return;requestLock.current=true;setBusy(true);setError("");try{
    const delta=Number(preview.delta||0);const correction={...payload()};
-   if(preview.requiresInventoryReturnApproval){if(!window.confirm("Si esta corrección devuelve existencias, confirma que los ingredientes pueden volver físicamente al inventario. Solo un administrador puede autorizarlo."))return;correction.inventoryReturnConfirmed=true;}
+   if(preview.requiresInventoryReturnApproval){if(!(await confirmDialog({title:"¿Devolver existencias al inventario?",message:"Si esta corrección devuelve existencias, confirma que los ingredientes pueden volver físicamente al inventario. Solo un administrador puede autorizarlo.",confirmText:"Sí, devolver",danger:true})))return;correction.inventoryReturnConfirmed=true;}
    if(preview.requiresSettlement)correction.settlement={direction:delta>0?"collected":delta<0?"refunded":"reclassified",amount:Math.abs(delta),confirmed:settlementConfirmed};
    const r=await api.patch(`/api/order/${order._id}/correction`,correction);
    const corrected=r.data?.data;if(!corrected?._id)throw Error("CORRECTION_RESPONSE_INVALID");

@@ -1,3 +1,4 @@
+import { alertDialog } from "../../lib/dialogs";
 import React, { useState } from "react";
 import api from "@/lib/api";
 import { useNavigate } from "react-router-dom";
@@ -113,12 +114,12 @@ const SuperAdminCreateTenant = () => {
             const res = await api.post("/api/superadmin/tenants", payload);
 
             if (res.data.success) {
-                alert("Tenant + Admin created successfully!");
+                await alertDialog({ title: "Empresa creada", message: "La empresa y su administrador se crearon correctamente." });
                 navigate("/superadmin");
             }
         } catch (error) {
             console.error(error);
-            alert(error?.response?.data?.message || "Error creating tenant");
+            void alertDialog({ title: "No se pudo crear la empresa", message: error?.response?.data?.message || "Revisa los datos y vuelve a intentarlo." });
         }
     };
 

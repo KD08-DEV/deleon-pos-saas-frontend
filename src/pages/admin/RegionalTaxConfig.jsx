@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import React, {
     useMemo,
 } from "react";
@@ -510,14 +511,14 @@ export default function RegionalTaxConfig({
     };
 
 
-    const removeTax = (taxId) => {
+    const removeTax = async (taxId) => {
         const selected = taxes.find((tax) => tax.id === taxId);
         if (!selected) return;
         const warning = t("regionalTaxConfig.taxes.actions.confirmDelete", {
             defaultValue: "¿Eliminar el impuesto {{name}}? Si está asociado a un producto, el servidor impedirá eliminarlo. Puedes desactivarlo en su lugar.",
             name: selected.name,
         });
-        if (!window.confirm(warning)) return;
+        if (!(await confirmDialog({ message: warning, danger: true }))) return;
         setForm((current) => {
             const remaining = (current?.taxConfig?.taxes || []).filter((tax) => tax.id !== taxId);
             const enabledTaxes = remaining.filter((tax) => tax.active !== false);

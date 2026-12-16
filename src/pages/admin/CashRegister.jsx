@@ -1,3 +1,4 @@
+import { alertDialog } from "../../lib/dialogs";
 import { financeErrorMessage } from "../../lib/financeErrorMessage";
 // src/pages/admin/CashRegister.jsx
 import React, { useMemo, useState, useEffect, useRef } from "react";
@@ -1683,7 +1684,7 @@ const CashRegister = () => {
         },
         onError: (err) => {
 
-            alert(err?.response?.data?.message || JSON.stringify(err?.response?.data) || t("cashRegisterPage.messages.closeAdjustmentError"));
+            void alertDialog({ message: err?.response?.data?.message || t("cashRegisterPage.messages.closeAdjustmentError") });
         },
     });
 

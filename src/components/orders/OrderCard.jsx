@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../lib/dialogs";
 import useRncLookup from "../../hooks/useRncLookup";
 import React, {
     useCallback,
@@ -1142,7 +1143,7 @@ const OrderCard = ({
             }
 
             if(nextStatus === "Cancelado" && localOrder.inventoryDeducted){
-                if(!window.confirm("Cancelar puede devolver existencias. Confirma que los ingredientes pueden volver físicamente al inventario; si fueron enviados a cocina o preparados, se requiere un administrador.")) return;
+                if(!(await confirmDialog({title:"¿Devolver existencias al inventario?",message:"Esta orden ya descontó inventario. Al cancelarla, los ingredientes vuelven a las existencias.\n\nConfirma solo si pueden volver físicamente al inventario. Si ya se enviaron a cocina o se prepararon, lo debe autorizar un administrador.",confirmText:"Sí, devolver y cancelar",cancelText:"Volver",danger:true}))) return;
                 statusPayload.inventoryReturnConfirmed = true;
             }
             const res = await updateOrder(localOrder._id, statusPayload);
