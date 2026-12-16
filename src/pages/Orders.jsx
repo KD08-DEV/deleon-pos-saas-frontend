@@ -25,6 +25,9 @@ import {
     Calendar,
     History,
     RefreshCcw,
+    UtensilsCrossed,
+    Bike,
+    LayoutGrid,
 } from "lucide-react";
 
 import {
@@ -446,6 +449,23 @@ const orderMatchesDateFilter = (
 };
 
 
+// ==========================================
+// CANAL: Mesas / Rápidas vs Delivery
+// ==========================================
+const DELIVERY_ORDER_SOURCES = new Set(["DELIVERY", "PEDIDOSYA", "UBEREATS"]);
+
+const getOrderChannel = (order) => {
+    const source = String(order?.orderSource || "DINE_IN").trim().toUpperCase();
+    return DELIVERY_ORDER_SOURCES.has(source) ? "delivery" : "local";
+};
+
+const CHANNEL_TABS = [
+    { key: "all", labelKey: "ordersPage.channelTabs.all", icon: LayoutGrid },
+    { key: "local", labelKey: "ordersPage.channelTabs.local", icon: UtensilsCrossed },
+    { key: "delivery", labelKey: "ordersPage.channelTabs.delivery", icon: Bike },
+];
+
+
 const getOrdersUiPrefs =
     () => {
         try {
@@ -559,6 +579,16 @@ const Orders = () => {
         useState(
             savedPrefs.status === "Listo" ? "all" : (savedPrefs.status || "all")
         );
+
+
+    const [channel, setChannelState] = useState(
+        ["all", "local", "delivery"].includes(savedPrefs.channel) ? savedPrefs.channel : "all"
+    );
+
+    const setChannel = (value) => {
+        setChannelState(value);
+        saveOrdersUiPref("channel", value);
+    };
 
 
     const [
@@ -1223,6 +1253,20 @@ const Orders = () => {
         );
 
 
+    const channelCounts = useMemo(() => {
+        const counts = { all: dateFilteredOrders.length, local: 0, delivery: 0 };
+        dateFilteredOrders.forEach((order) => {
+            counts[getOrderChannel(order)] += 1;
+        });
+        return counts;
+    }, [dateFilteredOrders]);
+
+    const channelFilteredOrders = useMemo(() => {
+        if (channel === "all") return dateFilteredOrders;
+        return dateFilteredOrders.filter((order) => getOrderChannel(order) === channel);
+    }, [dateFilteredOrders, channel]);
+
+
     /*
      * ==========================================
      * FILTRO DE ESTADO
@@ -1236,11 +1280,11 @@ const Orders = () => {
                     status ===
                     "all"
                 ) {
-                    return dateFilteredOrders;
+                    return channelFilteredOrders;
                 }
 
 
-                return dateFilteredOrders
+                return channelFilteredOrders
                     .filter(
                         (
                             order
@@ -1253,7 +1297,7 @@ const Orders = () => {
                     );
             },
             [
-                dateFilteredOrders,
+                channelFilteredOrders,
                 status,
             ]
         );
@@ -1910,6 +1954,37 @@ const Orders = () => {
 
                     </div>
 
+
+                    {/* ==============================
+                        CANAL: MESAS/RÁPIDAS vs DELIVERY
+                    ============================== */}
+
+                    <div className="flex gap-2 mb-3 p-1 rounded-2xl bg-[#1a1a1a] border border-[#2a2a2a]/60 w-full sm:w-fit">
+                        {CHANNEL_TABS.map((tab) => {
+                            const isActive = channel === tab.key;
+                            const Icon = tab.icon;
+                            return (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    onClick={() => setChannel(tab.key)}
+                                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                                        isActive
+                                            ? tab.key === "delivery"
+                                                ? "bg-orange-500/20 text-orange-300 border border-orange-500/40"
+                                                : "bg-blue-500/20 text-blue-300 border border-blue-500/40"
+                                            : "text-[#ababab] border border-transparent hover:bg-[#252525]"
+                                    }`}
+                                >
+                                    <Icon className="w-4 h-4" />
+                                    <span>{t(tab.labelKey)}</span>
+                                    <span className={`min-w-[1.5rem] px-1.5 py-0.5 rounded-full text-xs ${isActive ? "bg-black/30" : "bg-[#2a2a2a]"}`}>
+                                        {channelCounts[tab.key] || 0}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
 
                     {/* ==============================
                         FILTROS DE ESTADO

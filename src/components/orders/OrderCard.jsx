@@ -1110,7 +1110,7 @@ const OrderCard = ({
     useEffect(()=>setDgiiLoading(fiscalLookup.loading),[fiscalLookup.loading]);
 
     const handleStatusUpdate = async (nextStatus, extraPayload = {}) => {
-        if (statusUpdateLock.current || localOrder?.tableReleasedAt || !localOrder?._id || !nextStatus || nextStatus === currentStatus) return;
+        if (statusUpdateLock.current || (localOrder?.tableReleasedAt && nextStatus !== "Cancelado") || !localOrder?._id || !nextStatus || nextStatus === currentStatus) return;
         statusUpdateLock.current = true;
 
         try {

@@ -143,7 +143,30 @@ const en = {
             "Payment method is automatically assigned by the channel",
     },
 
+    tipsReport: {
+        "title": "Tips by employee",
+        "subtitle": "Voluntary tips and service charges from orders paid in the period.",
+        "to": "To",
+        "groupBy": "Group by",
+        "groupWaiter": "Server (who took the order)",
+        "groupCashier": "Cashier (who collected)",
+        "loading": "Loading…",
+        "error": "Could not load the report.",
+        "empty": "No paid orders in this period.",
+        "unassigned": "Unassigned",
+        "columns": {
+            "employee": "Employee",
+            "orders": "Orders",
+            "ordersWithTip": "With tip",
+            "tips": "Voluntary tips",
+            "serviceCharges": "Service charges",
+            "sales": "Sales",
+            "tipPercent": "Tip %"
+        },
+        "from": "From"
+    },
     bill: {
+        noTip: "No tip",
         items: "Items",
         note: "Note",
         edit: "Edit",
@@ -1035,6 +1058,28 @@ const en = {
     },
 
     header: {
+        alerts: {
+            "title": "Inventory alerts",
+            "markSeen": "Mark as seen",
+            "loadError": "Could not load alerts.",
+            "empty": "All good: nothing low or expiring.",
+            "viewExpirations": "View expirations",
+            "sections": {
+                "expiry": "Expiration",
+                "stock": "Stock"
+            },
+            "kinds": {
+                "expired": "Expired",
+                "expiring": "Expiring",
+                "out_of_stock": "Out of stock",
+                "low_stock": "Low stock"
+            },
+            "expired": "{{qty}} {{unit}} left · expired {{days}} day(s) ago",
+            "expiresToday": "{{qty}} {{unit}} left · expires today",
+            "expiring": "{{qty}} {{unit}} left · expires in {{days}} day(s)",
+            "outOfStock": "Out of stock · minimum {{min}} {{unit}}",
+            "lowStock": "{{qty}} {{unit}} left · minimum {{min}}"
+        },
         inventoryNotifications:
             "Inventory notifications",
 
@@ -1408,6 +1453,7 @@ const en = {
         },
     },
     ordersPage: {
+        channelTabs: { all: "All", local: "Dine-in / Quick", delivery: "Delivery" },
         correctionHistoryAll: "Correction history",
         pageTitle:
             "POS | Orders",
@@ -1777,6 +1823,7 @@ const en = {
             },
 
             items: {
+                tipsReport: {"label": "Tips", "description": "Tips by server or cashier"},
                 cashRegister: {
                     label:
                         "Cash Register",
@@ -3459,6 +3506,7 @@ const en = {
         },
     },
     menuManagement: {
+        serviceCharges: { title: "Service charges & gratuity", description: "Choose which service charges apply to this product (e.g. service charge, auto-gratuity).", modeAll: "All active charges", modeCustom: "Choose charges", noneSelected: "No charges will apply to this product." },
         title: "Menu Management",
 
         description:
@@ -5054,6 +5102,62 @@ const en = {
         },
     },
     inventoryPage: {
+        lots: {
+            "loading": "Loading entries…",
+            "byProduct": "Products",
+            "allProducts": "All products",
+            "entriesCount": "{{count}} entries",
+            "empty": "No entries recorded yet.",
+            "emptyFiltered": "No entries match these filters.",
+            "searchPlaceholder": "Search product or lot code",
+            "discard": "Discard",
+            "confirmDiscard": "Discard {{qty}} {{unit}} of expired {{name}}? It will be recorded as waste.",
+            "fifoNote": "What's left of each entry is calculated FIFO: oldest stock is assumed to be used first.",
+            "summary": {
+                "expired": "Expired",
+                "expiring": "Expiring soon",
+                "active": "Entries with stock",
+                "total": "Total entries"
+            },
+            "filters": {
+                "active": "With stock",
+                "expired": "Expired",
+                "expiring": "Expiring soon",
+                "all": "All"
+            },
+            "columns": {
+                "product": "Product",
+                "receivedAt": "Received",
+                "qtyIn": "Qty received",
+                "qtyRemaining": "Remaining",
+                "expiresAt": "Expires",
+                "status": "Status",
+                "cost": "Unit cost"
+            },
+            "status": {
+                "expired": "Expired {{days}} day(s) ago",
+                "expiresToday": "Expires today",
+                "expiring": "Expires in {{days}} day(s)",
+                "ok": "Good",
+                "no_expiry": "No expiration",
+                "consumed": "Used up",
+                "discarded": "Discarded"
+            },
+            "messages": {
+                "discarded": "Lot discarded and recorded as waste.",
+                "discardError": "Could not discard the lot"
+            },
+            "fields": {
+                "expiresAt": "Expiration date",
+                "expiresAtHelp": "Optional. Leave empty if the product doesn't expire.",
+                "expiresAtSuggested": "Suggested from the product's shelf life ({{days}} days). You can change it.",
+                "lotCode": "Lot code (optional)",
+                "shelfLifeDays": "Shelf life (days)",
+                "shelfLifePlaceholder": "e.g. 5",
+                "shelfLifeHelp": "When you receive stock, the expiration date is suggested automatically.",
+                "expiryAlertDays": "Warn how many days before expiring"
+            }
+        },
         title:
             "Inventory",
 
@@ -5074,6 +5178,7 @@ const en = {
         },
 
         tabs: {
+            lots: "Entries & expiration",
             stock:
                 "Stock",
 
@@ -6558,6 +6663,16 @@ const en = {
             },
         },
     },
+    loginPage: {
+        fields: { email: "Email", password: "Password" },
+        placeholders: { email: "Enter your email", password: "Enter your password" },
+        actions: { signIn: "Sign in", signingIn: "Signing in..." },
+        messages: {
+            noUserData: "No user information was received when signing in.",
+            noTenant: "Your account isn't linked to any business. Contact your administrator.",
+            loginFailed: "Sign-in failed.",
+        },
+    },
     cashRegisterPage: {
         title: "Cash Register Closing",
 
@@ -7296,6 +7411,21 @@ const en = {
         },
 
         messages: {
+            invalidAmount: "Invalid amount.",
+            noOpenRegisterForDate: "There is no open register for this date.",
+            selectSpecificRegisterToClose: "Select a specific register to close it.",
+            openingRequiredBeforeClose: "An opening float is required before closing the register.",
+            closingBreakdownRequired: "Enter bills, tickets, transfers or other amounts.",
+            sessionIdNotFound: "Session ID not found.",
+            selectSpecificRegisterBeforeClose: "Select a specific register before closing.",
+            selectSpecificRegisterBeforeOpening: "Select a specific register before saving the opening float.",
+            selectSpecificRegisterBeforeEditingOpening: "Select a specific register before editing the opening float.",
+            selectedRegisterUnavailable: "The selected register doesn't exist or isn't active.",
+            selectSpecificRegisterBeforeAdjustClosing: "Select a specific register before adjusting the close.",
+            cannotAddToClosedRegister: "The register is already closed. Money can't be added.",
+            invoiceUnavailable: "Could not get the invoice.",
+            invoiceLoadError: "Error loading the invoice.",
+            managerCodeInvalidFormat: "Invalid code. It must be 4 to 8 digits.",
             closeAdjustmentSaved:
                 "Closing adjustment saved successfully.",
 

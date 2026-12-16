@@ -217,14 +217,39 @@ const CASH_DENOMINATIONS_RD = [
     { label: "RD$ 1", value: 1, type: "Moneda" },
 ];
 
+// Denominaciones por moneda (el label se arma con el símbolo de la moneda).
+const CASH_DENOMINATIONS_BY_CURRENCY = {
+    USD: [
+        { label: "$100", value: 100, type: "Billete" },
+        { label: "$50", value: 50, type: "Billete" },
+        { label: "$20", value: 20, type: "Billete" },
+        { label: "$10", value: 10, type: "Billete" },
+        { label: "$5", value: 5, type: "Billete" },
+        { label: "$2", value: 2, type: "Billete" },
+        { label: "$1", value: 1, type: "Billete" },
+        { label: "$0.25", value: 0.25, type: "Moneda" },
+        { label: "$0.10", value: 0.1, type: "Moneda" },
+        { label: "$0.05", value: 0.05, type: "Moneda" },
+        { label: "$0.01", value: 0.01, type: "Moneda" },
+    ],
+    DOP: CASH_DENOMINATIONS_RD,
+};
+
+// Lista activa según la moneda del negocio (se fija al renderizar la caja).
+let ACTIVE_CASH_DENOMINATIONS = CASH_DENOMINATIONS_RD;
+const setActiveCashDenominations = (currencyCode) => {
+    ACTIVE_CASH_DENOMINATIONS =
+        CASH_DENOMINATIONS_BY_CURRENCY[String(currencyCode || "DOP").toUpperCase()] || CASH_DENOMINATIONS_RD;
+};
+
 const createEmptyDenominationCounts = () =>
-    CASH_DENOMINATIONS_RD.reduce((acc, item) => {
+    ACTIVE_CASH_DENOMINATIONS.reduce((acc, item) => {
         acc[String(item.value)] = "";
         return acc;
     }, {});
 
 const buildCashBreakdownPayload = (counts = {}) =>
-    CASH_DENOMINATIONS_RD.map((item) => {
+    ACTIVE_CASH_DENOMINATIONS.map((item) => {
         const count = Number(String(counts[String(item.value)] ?? "").replace(/[^\d]/g, ""));
         return {
             label: item.label,
@@ -368,6 +393,8 @@ const CashRegister = () => {
         getTenantLocalization(
             tenantInfo
         );
+
+    setActiveCashDenominations(localization.currency);
 
     const currency = (value) =>
         formatMoney(
@@ -5275,7 +5302,7 @@ const CashRegister = () => {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {CASH_DENOMINATIONS_RD.map((item) => {
+                                {ACTIVE_CASH_DENOMINATIONS.map((item) => {
                                     const countValue = closingDenominationCounts[String(item.value)] || "";
                                     const lineTotal = Number(item.value || 0) * Number(countValue || 0);
 
@@ -6548,7 +6575,7 @@ const CashRegister = () => {
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    {CASH_DENOMINATIONS_RD.map((item) => {
+                                    {ACTIVE_CASH_DENOMINATIONS.map((item) => {
                                         const countValue = adjustDenominationCounts[String(item.value)] || "";
                                         const lineTotal = Number(item.value || 0) * Number(countValue || 0);
 

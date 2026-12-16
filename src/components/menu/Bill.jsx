@@ -1216,6 +1216,18 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
 // TIP MANUAL
 // ======================================================
 
+    // Porcentajes sugeridos: configurables en tenant.features.tip.suggestedPercents;
+    // por defecto los usuales en EE. UU. si la moneda es USD.
+    const suggestedTipPercents = (() => {
+        const configured = tenantInfo?.features?.tip?.suggestedPercents;
+        if (Array.isArray(configured) && configured.length) {
+            return configured.map(Number).filter((n) => Number.isFinite(n) && n > 0).slice(0, 6);
+        }
+        // En RD no se muestran por defecto (ya existe la propina legal).
+        if (isDominicanTenant) return [];
+        return String(localization?.currency || "").toUpperCase() === "USD" ? [15, 18, 20, 22] : [10, 15, 20];
+    })();
+
     const tip =
         tipEnabledByTenant
             ? Number(
@@ -3367,6 +3379,40 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                         </div>
 
                     </div>
+
+                    {/* PROPINA SUGERIDA (% sobre el subtotal antes de impuestos) */}
+                    {suggestedTipPercents.length > 0 && Number(base) > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2 justify-end">
+                            {suggestedTipPercents.map((pct) => {
+                                const amount = Number(((Number(base) * pct) / 100).toFixed(2));
+                                const active = Math.abs(num(manualTip) - amount) < 0.005 && num(manualTip) > 0;
+                                return (
+                                    <button
+                                        key={pct}
+                                        type="button"
+                                        onClick={() => setManualTip(active ? "" : amount.toFixed(2))}
+                                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                                            active
+                                                ? "bg-[#15b1fa]/20 border-[#15b1fa]/60 text-[#7dd3fc]"
+                                                : "bg-[#1f1f1f] border-[#2a2a2a] text-[#ababab] hover:text-white"
+                                        }`}
+                                        title={money(amount)}
+                                    >
+                                        {pct}%
+                                    </button>
+                                );
+                            })}
+                            {num(manualTip) > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setManualTip("")}
+                                    className="px-2.5 py-1.5 rounded-lg text-xs border bg-[#1f1f1f] border-[#2a2a2a] text-[#777] hover:text-white"
+                                >
+                                    {t("bill.noTip")}
+                                </button>
+                            )}
+                        </div>
+                    )}
                 </div>
                 )}
 

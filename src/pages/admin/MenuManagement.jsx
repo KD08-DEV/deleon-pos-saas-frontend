@@ -266,6 +266,25 @@ const MenuManagement = ({ currentUser }) => {
         );
 
 
+    const serviceChargeConfig = useMemo(() => {
+        const cfg = tenantInfo?.features?.serviceCharges || {};
+        return {
+            enabled: cfg?.enabled === true,
+            charges: (Array.isArray(cfg?.charges) ? cfg.charges : []).filter(
+                (charge) => charge?.id && charge?.active !== false
+            ),
+        };
+    }, [tenantInfo?.features?.serviceCharges]);
+
+    const toggleDishServiceCharge = (chargeId) => {
+        setDishForm((prev) => {
+            const current = new Set((prev.serviceChargeIds || []).map(String));
+            if (current.has(String(chargeId))) current.delete(String(chargeId));
+            else current.add(String(chargeId));
+            return { ...prev, serviceChargeIds: [...current] };
+        });
+    };
+
     const productCustomizationEnabled =
         tenantInfo
             ?.features
@@ -318,6 +337,8 @@ const MenuManagement = ({ currentUser }) => {
         category: "",
         taxId: "",
         taxIncludedOverride: "inherit",
+        serviceChargeMode: "ALL",
+        serviceChargeIds: [],
         inventoryCategoryId: "",
         productionArea: "kitchen",
         isInventoryItem: false,
@@ -458,6 +479,8 @@ const MenuManagement = ({ currentUser }) => {
             category: "",
             taxId: "",
             taxIncludedOverride: "inherit",
+            serviceChargeMode: "ALL",
+            serviceChargeIds: [],
             inventoryType: "none",
             allowNegativeStock: true,
             inventoryCategoryId: "",
@@ -534,6 +557,8 @@ const MenuManagement = ({ currentUser }) => {
                             : "excluded"
                     )
                     : "inherit",
+            serviceChargeMode: dish?.serviceChargeMode === "CUSTOM" ? "CUSTOM" : "ALL",
+            serviceChargeIds: Array.isArray(dish?.serviceChargeIds) ? dish.serviceChargeIds.map(String) : [],
             category: categoryName,
             inventoryType: normalizeInventoryType(dish.inventoryType),
             allowNegativeStock: dish.allowNegativeStock !== false,
@@ -1116,6 +1141,18 @@ const MenuManagement = ({ currentUser }) => {
             "taxIncludedOverride",
             taxIncludedValue
         );
+
+        // ======================================================
+        // CARGOS / PROPINA LEGAL DEL PRODUCTO
+        // ======================================================
+        if (serviceChargeConfig.enabled && serviceChargeConfig.charges.length > 0) {
+            const mode = dishForm.serviceChargeMode === "CUSTOM" ? "CUSTOM" : "ALL";
+            formData.append("serviceChargeMode", mode);
+            formData.append(
+                "serviceChargeIds",
+                JSON.stringify(mode === "CUSTOM" ? (dishForm.serviceChargeIds || []) : [])
+            );
+        }
         const sellMode = dishForm.sellMode || "unit";
         const weightUnit =
             dishForm.weightUnit ||
@@ -1991,6 +2028,70 @@ const MenuManagement = ({ currentUser }) => {
                                             </div>
                                         );
                                     })()}
+                                </div>
+                            )}
+                            {serviceChargeConfig.enabled && serviceChargeConfig.charges.length > 0 && !dishForm.isInventoryItem && (
+                                <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 space-y-3">
+                                    <div>
+                                        <h4 className="text-sm font-semibold text-white">
+                                            {t("menuManagement.serviceCharges.title")}
+                                        </h4>
+                                        <p className="text-xs text-gray-400 mt-1">
+                                            {t("menuManagement.serviceCharges.description")}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2">
+                                        {["ALL", "CUSTOM"].map((mode) => (
+                                            <button
+                                                key={mode}
+                                                type="button"
+                                                onClick={() => setDishForm((prev) => ({
+                                                    ...prev,
+                                                    serviceChargeMode: mode,
+                                                    serviceChargeIds: mode === "CUSTOM" && !(prev.serviceChargeIds || []).length
+                                                        ? serviceChargeConfig.charges.map((c) => String(c.id))
+                                                        : prev.serviceChargeIds,
+                                                }))}
+                                                className={`px-3 py-2 rounded-lg text-xs font-semibold border ${
+                                                    (dishForm.serviceChargeMode || "ALL") === mode
+                                                        ? "bg-amber-400/20 border-amber-400/50 text-amber-200"
+                                                        : "bg-[#111] border-gray-800 text-gray-400"
+                                                }`}
+                                            >
+                                                {mode === "ALL"
+                                                    ? t("menuManagement.serviceCharges.modeAll")
+                                                    : t("menuManagement.serviceCharges.modeCustom")}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {dishForm.serviceChargeMode === "CUSTOM" && (
+                                        <div className="space-y-2">
+                                            {serviceChargeConfig.charges.map((charge) => {
+                                                const checked = (dishForm.serviceChargeIds || []).map(String).includes(String(charge.id));
+                                                return (
+                                                    <label key={charge.id} className="flex items-center justify-between gap-3 rounded-lg border border-gray-800/60 bg-[#111] px-3 py-2 cursor-pointer">
+                                                        <span className="flex items-center gap-2 text-sm text-white">
+                                                            <input
+                                                                type="checkbox"
+                                                                className="accent-amber-400"
+                                                                checked={checked}
+                                                                onChange={() => toggleDishServiceCharge(charge.id)}
+                                                            />
+                                                            {charge.name}
+                                                        </span>
+                                                        <span className="text-xs text-gray-400">{Number(charge.ratePercent || 0)}%</span>
+                                                    </label>
+                                                );
+                                            })}
+                                            {!(dishForm.serviceChargeIds || []).length && (
+                                                <p className="text-[11px] text-amber-300/80">
+                                                    {t("menuManagement.serviceCharges.noneSelected")}
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             )}
                             {/* Precio según modo */}

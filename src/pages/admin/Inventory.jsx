@@ -3,6 +3,8 @@ import * as XLSX from "xlsx";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import Suppliers from "./Suppliers";
+import InventoryLotsPanel from "../../components/inventory/InventoryLotsPanel";
+import InventoryCategories from "./InventoryCategories";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +22,7 @@ import {
     ChevronLeft,
     ChevronRight,
     FileSpreadsheet,
+    CalendarClock,
 } from "lucide-react";
 import api from "../../lib/api";
 import MermaPanel from "./MermaPanel";
@@ -780,9 +783,25 @@ export default function Inventory({
 
     const qc = useQueryClient();
 
-    const [tab, setTab] = useState("stock"); // stock | movements | consumption | merma | suppliers | categories
+    const [tab, setTab] = useState(() => {
+        try {
+            const fromUrl = new URLSearchParams(window.location.search).get("inventoryTab");
+            return fromUrl === "lots" ? "lots" : "stock";
+        } catch {
+            return "stock";
+        }
+    }); // stock | lots | movements | consumption | merma | suppliers | categories
+    // La campanita del header puede pedir abrir una pestaña concreta.
     React.useEffect(() => {
-        if (!canViewAdvancedInventoryTabs && tab !== "stock") {
+        const onTab = (event) => {
+            const next = event?.detail === "lots" ? "lots" : "stock";
+            setTab(next);
+        };
+        window.addEventListener("deleonsoft:inventory-tab", onTab);
+        return () => window.removeEventListener("deleonsoft:inventory-tab", onTab);
+    }, []);
+    React.useEffect(() => {
+        if (!canViewAdvancedInventoryTabs && !["stock", "lots"].includes(tab)) {
             setTab("stock");
         }
     }, [canViewAdvancedInventoryTabs, tab]);
@@ -1414,6 +1433,9 @@ export default function Inventory({
                             "inventory/low-stock",
                         ],
                     });
+
+                    await qc.invalidateQueries({ queryKey: ["inventory/lots"] });
+                    await qc.invalidateQueries({ queryKey: ["inventory/alerts"] });
                 },
 
             onError:
@@ -2678,6 +2700,14 @@ export default function Inventory({
                         icon={Package}
                         label={t(
                             "inventoryPage.tabs.stock"
+                        )}
+                    />
+
+                    <TabBtn
+                        id="lots"
+                        icon={CalendarClock}
+                        label={t(
+                            "inventoryPage.tabs.lots"
                         )}
                     />
 
@@ -4056,6 +4086,15 @@ export default function Inventory({
                 <Suppliers />)}
             {tab === "categories" && <InventoryCategories />}
 
+            {tab === "lots" && (
+                <InventoryLotsPanel
+                    tenantId={tenantId}
+                    canUseInventory={canUseInventory}
+                    localization={localization}
+                    money={money}
+                />
+            )}
+
             {/* Modals */}
             <ItemModal
                 open={itemModal.open}
@@ -5273,6 +5312,12 @@ function ItemModal({
             stockMin:
                 0,
 
+            shelfLifeDays:
+                "",
+
+            expiryAlertDays:
+                2,
+
             lastCost:
                 "",
 
@@ -5403,6 +5448,14 @@ function ItemModal({
                 stockMin:
                     item?.stockMin ??
                     0,
+
+                shelfLifeDays:
+                    item?.shelfLifeDays ??
+                    "",
+
+                expiryAlertDays:
+                    item?.expiryAlertDays ??
+                    2,
 
                 lastCost:
                     item?.lastCost ??
@@ -5620,6 +5673,16 @@ function ItemModal({
 
                 inventoryType:
                 normalizedType,
+
+                shelfLifeDays:
+                    Number(form.shelfLifeDays) > 0
+                        ? Math.round(Number(form.shelfLifeDays))
+                        : null,
+
+                expiryAlertDays:
+                    form.expiryAlertDays === "" || form.expiryAlertDays === null || form.expiryAlertDays === undefined
+                        ? 2
+                        : Math.max(0, Math.round(Number(form.expiryAlertDays) || 0)),
 
                 allowNegativeStock:
                     normalizedType ===
@@ -7104,6 +7167,38 @@ function ItemModal({
 
 
                 <div>
+                    <div className="text-white text-base font-semibold mb-2">
+                        {t("inventoryPage.lots.fields.shelfLifeDays")}
+                    </div>
+                    <input
+                        type="number"
+                        min="0"
+                        className={inputCls}
+                        value={form.shelfLifeDays ?? ""}
+                        placeholder={t("inventoryPage.lots.fields.shelfLifePlaceholder")}
+                        onChange={(e) => setForm((state) => ({ ...state, shelfLifeDays: e.target.value }))}
+                    />
+                    <div className="text-white/40 text-xs mt-1">
+                        {t("inventoryPage.lots.fields.shelfLifeHelp")}
+                    </div>
+                </div>
+
+
+                <div>
+                    <div className="text-white text-base font-semibold mb-2">
+                        {t("inventoryPage.lots.fields.expiryAlertDays")}
+                    </div>
+                    <input
+                        type="number"
+                        min="0"
+                        className={inputCls}
+                        value={form.expiryAlertDays ?? 2}
+                        onChange={(e) => setForm((state) => ({ ...state, expiryAlertDays: e.target.value }))}
+                    />
+                </div>
+
+
+                <div>
 
                     <div className="text-white text-base font-semibold mb-2">
                         {t(
@@ -7251,6 +7346,10 @@ function MovementModal({
         setNote,
     ] =
         useState("");
+
+    // Vencimiento del lote (solo entradas)
+    const [expiresAt, setExpiresAt] = useState("");
+    const [lotCode, setLotCode] = useState("");
 
     const {
         enqueueSnackbar,
@@ -7458,6 +7557,20 @@ function MovementModal({
             setNote(
                 ""
             );
+
+            // Sugerir vencimiento según los días de vida del producto
+            {
+                const shelfLife = Number(item?.shelfLifeDays || 0);
+                if (shelfLife > 0) {
+                    const d = new Date();
+                    d.setDate(d.getDate() + shelfLife);
+                    const pad = (n) => String(n).padStart(2, "0");
+                    setExpiresAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+                } else {
+                    setExpiresAt("");
+                }
+                setLotCode("");
+            }
 
             setUseYield(
                 Boolean(
@@ -7791,6 +7904,9 @@ function MovementModal({
                     ""
                         ? null
                         : unitCostNum;
+
+                payload.expiresAt = expiresAt || null;
+                payload.lotCode = String(lotCode || "").trim() || null;
             }
 
 
@@ -8007,6 +8123,39 @@ function MovementModal({
                             </div>
 
                         )}
+
+                    {type === "purchase" && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <div className="text-white text-base font-semibold mb-2">
+                                    {t("inventoryPage.lots.fields.expiresAt")}
+                                </div>
+                                <input
+                                    className={inputCls}
+                                    type="date"
+                                    value={expiresAt}
+                                    onChange={(e) => setExpiresAt(e.target.value)}
+                                />
+                                <div className="text-white/40 text-xs mt-1">
+                                    {Number(item?.shelfLifeDays || 0) > 0
+                                        ? t("inventoryPage.lots.fields.expiresAtSuggested", { days: Number(item.shelfLifeDays) })
+                                        : t("inventoryPage.lots.fields.expiresAtHelp")}
+                                </div>
+                            </div>
+                            <div>
+                                <div className="text-white text-base font-semibold mb-2">
+                                    {t("inventoryPage.lots.fields.lotCode")}
+                                </div>
+                                <input
+                                    className={inputCls}
+                                    type="text"
+                                    maxLength={60}
+                                    value={lotCode}
+                                    onChange={(e) => setLotCode(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                    )}
 
 
                     {type ===

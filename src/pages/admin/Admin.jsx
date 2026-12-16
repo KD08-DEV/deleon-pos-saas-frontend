@@ -50,6 +50,7 @@ import Inventory from "./Inventory";
 import FiscalConfig from "./FiscalConfig";
 import CashRegister from "./CashRegister";
 import SalesReports from "./SalesReports";
+import TipsReport from "./TipsReport";
 import ProductReports from "./ProductReports";
 import FinancialAnalysis from "./FinancialAnalysis";
 import MenuManagement from "./MenuManagement";
@@ -1138,6 +1139,13 @@ const Admin = () => {
                         t(
                             "admin.menu.items.salesReports.description"
                         ),
+                },
+
+                {
+                    id: "tips-report",
+                    label: t("admin.menu.items.tipsReport.label"),
+                    icon: DollarSign,
+                    description: t("admin.menu.items.tipsReport.description"),
                 },
 
                 ...(
@@ -2860,6 +2868,9 @@ const Admin = () => {
                                                 <SalesReports />
 
                                             )}
+
+
+                                        {tab === "tips-report" && <TipsReport />}
 
 
                                         {tab ===

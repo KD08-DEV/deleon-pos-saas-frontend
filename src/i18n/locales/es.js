@@ -151,7 +151,30 @@ const es = {
             "El método de pago se asigna automáticamente por el canal",
     },
 
+    tipsReport: {
+        "title": "Propinas por empleado",
+        "subtitle": "Propina voluntaria y cargos por servicio de las órdenes cobradas en el período.",
+        "to": "Hasta",
+        "groupBy": "Agrupar por",
+        "groupWaiter": "Mesero (quien tomó la orden)",
+        "groupCashier": "Cajero (quien cobró)",
+        "loading": "Cargando…",
+        "error": "No se pudo cargar el reporte.",
+        "empty": "No hay órdenes cobradas en este período.",
+        "unassigned": "Sin asignar",
+        "columns": {
+            "employee": "Empleado",
+            "orders": "Órdenes",
+            "ordersWithTip": "Con propina",
+            "tips": "Propina voluntaria",
+            "serviceCharges": "Cargos / propina legal",
+            "sales": "Ventas",
+            "tipPercent": "% propina"
+        },
+        "from": "Desde"
+    },
     bill: {
+        noTip: "Sin propina",
         items: "Artículos",
         note: "Nota",
         edit: "Editar",
@@ -1078,6 +1101,28 @@ const es = {
     },
 
     header: {
+        alerts: {
+            "title": "Alertas de inventario",
+            "markSeen": "Marcar como vistas",
+            "loadError": "No se pudieron cargar las alertas.",
+            "empty": "Todo en orden: sin productos bajos ni por vencer.",
+            "viewExpirations": "Ver vencimientos",
+            "sections": {
+                "expiry": "Vencimientos",
+                "stock": "Existencias"
+            },
+            "kinds": {
+                "expired": "Vencido",
+                "expiring": "Por vencer",
+                "out_of_stock": "Agotado",
+                "low_stock": "Stock bajo"
+            },
+            "expired": "Quedan {{qty}} {{unit}} · venció hace {{days}} día(s)",
+            "expiresToday": "Quedan {{qty}} {{unit}} · vence hoy",
+            "expiring": "Quedan {{qty}} {{unit}} · vence en {{days}} día(s)",
+            "outOfStock": "Sin existencia · mínimo {{min}} {{unit}}",
+            "lowStock": "Quedan {{qty}} {{unit}} · mínimo {{min}}"
+        },
         inventoryNotifications:
             "Notificaciones de inventario",
 
@@ -1451,6 +1496,7 @@ const es = {
         },
     },
     ordersPage: {
+        channelTabs: { all: "Todas", local: "Mesas / Rápidas", delivery: "Delivery" },
         correctionHistoryAll: "Historial de correcciones",
         pageTitle:
             "POS | Órdenes",
@@ -1820,6 +1866,7 @@ const es = {
             },
 
             items: {
+                tipsReport: {"label": "Propinas", "description": "Propinas por mesero o cajero"},
                 cashRegister: {
                     label:
                         "Cierre de Caja",
@@ -3502,6 +3549,7 @@ const es = {
         },
     },
     menuManagement: {
+        serviceCharges: { title: "Cargos y propina legal", description: "Elige qué cargos por servicio aplican a este producto (ej.: propina legal, cargo por servicio).", modeAll: "Todos los cargos activos", modeCustom: "Elegir cargos", noneSelected: "Ningún cargo aplicará a este producto." },
         title:
             "Gestión de Menú",
 
@@ -5665,6 +5713,62 @@ const es = {
         },
     },
     inventoryPage: {
+        lots: {
+            "loading": "Cargando entradas…",
+            "byProduct": "Productos",
+            "allProducts": "Todos los productos",
+            "entriesCount": "{{count}} entradas",
+            "empty": "Todavía no hay entradas registradas.",
+            "emptyFiltered": "No hay entradas con estos filtros.",
+            "searchPlaceholder": "Buscar producto o código de lote",
+            "discard": "Descartar",
+            "confirmDiscard": "¿Descartar {{qty}} {{unit}} vencidos de {{name}}? Se registrará como merma.",
+            "fifoNote": "Lo que queda de cada entrada se calcula por FIFO: se asume que lo más viejo se usa primero.",
+            "summary": {
+                "expired": "Vencidos",
+                "expiring": "Por vencer",
+                "active": "Entradas con existencia",
+                "total": "Total de entradas"
+            },
+            "filters": {
+                "active": "Con existencia",
+                "expired": "Vencidos",
+                "expiring": "Por vencer",
+                "all": "Todas"
+            },
+            "columns": {
+                "product": "Producto",
+                "receivedAt": "Entrada",
+                "qtyIn": "Cantidad que entró",
+                "qtyRemaining": "Queda",
+                "expiresAt": "Vence",
+                "status": "Estado",
+                "cost": "Costo unit."
+            },
+            "status": {
+                "expired": "Vencido hace {{days}} día(s)",
+                "expiresToday": "Vence hoy",
+                "expiring": "Vence en {{days}} día(s)",
+                "ok": "Vigente",
+                "no_expiry": "Sin vencimiento",
+                "consumed": "Consumido",
+                "discarded": "Descartado"
+            },
+            "messages": {
+                "discarded": "Lote descartado y registrado como merma.",
+                "discardError": "No se pudo descartar el lote"
+            },
+            "fields": {
+                "expiresAt": "Fecha de vencimiento",
+                "expiresAtHelp": "Opcional. Déjalo vacío si el producto no vence.",
+                "expiresAtSuggested": "Sugerida según la vida útil del producto ({{days}} días). Puedes cambiarla.",
+                "lotCode": "Código de lote (opcional)",
+                "shelfLifeDays": "Vida útil (días)",
+                "shelfLifePlaceholder": "Ej.: 5",
+                "shelfLifeHelp": "Al darle entrada se sugiere la fecha de vencimiento automáticamente.",
+                "expiryAlertDays": "Avisar cuántos días antes de vencer"
+            }
+        },
         title:
             "Inventario",
 
@@ -5685,6 +5789,7 @@ const es = {
         },
 
         tabs: {
+            lots: "Entradas y vencimientos",
             stock:
                 "Stock",
 

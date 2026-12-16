@@ -5,6 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { enqueueSnackbar } from "notistack";
 import api, { getScope } from "../../lib/api";
 import Invoice from "../invoice/Invoice";
+import useTenant from "../../hooks/useTenant";
+import { formatMoney, getTenantLocalization } from "../../lib/localization";
 
 /**
  * 12.8.4.2
@@ -14,6 +16,9 @@ import Invoice from "../invoice/Invoice";
  * - El estado visual ya no muestra "Pendiente" cuando existe e-CF o factura no electrónica.
  */
 export default function TableAccountsActions({ table, variant = "split", onOpenOrder, onChanged }) {
+  const { tenantInfo } = useTenant();
+  const localization = getTenantLocalization(tenantInfo);
+  const money = (value) => formatMoney(Number(value || 0), localization);
   const qc = useQueryClient();
   const [showSplit, setShowSplit] = useState(false);
   const [splitOrderId, setSplitOrderId] = useState("");
@@ -203,7 +208,7 @@ export default function TableAccountsActions({ table, variant = "split", onOpenO
                     </span>
                   </div>
                   <div className="text-xs text-white/70 mt-1 truncate">
-                    Total RD${Number(a.total || 0).toFixed(2)}
+                    Total {money(a.total)}
                     {a.hasEcf && a.eNCF ? ` · ${a.eNCF}` : ""}
                     {!a.hasEcf && a.hasFiscal ? " · No electrónica" : ""}
                   </div>
@@ -282,7 +287,7 @@ export default function TableAccountsActions({ table, variant = "split", onOpenO
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <div className="font-semibold text-sm text-white">Cuenta {i + 1}</div>
-                          <div className="text-xs text-white/65 mt-1">RD${Number(a.total || 0).toFixed(2)} · {getVisualStatus(a)}</div>
+                          <div className="text-xs text-white/65 mt-1">{money(a.total)} · {getVisualStatus(a)}</div>
                         </div>
                         {selected && <span className="rounded-full bg-[#38bdf8] text-black text-[11px] font-bold px-2 py-1">Seleccionada</span>}
                       </div>
@@ -299,7 +304,7 @@ export default function TableAccountsActions({ table, variant = "split", onOpenO
               <div key={i.lineId || index} className="rounded-xl border border-white/10 bg-[#1a1a1a] px-3 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-medium text-sm text-white truncate">{i.name}</div>
-                  <div className="text-xs text-white/60 mt-1">Disponible: {i.quantity} · RD${Number(i.unitPrice || 0).toFixed(2)} c/u</div>
+                  <div className="text-xs text-white/60 mt-1">Disponible: {i.quantity} · {money(i.unitPrice)} c/u</div>
                 </div>
                 <input
                   type="number"
@@ -316,7 +321,7 @@ export default function TableAccountsActions({ table, variant = "split", onOpenO
 
           <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex items-center justify-between gap-3 text-sm">
             <span className="text-white/70">Base estimada de la nueva cuenta</span>
-            <span className="font-bold text-[#38bdf8]">RD${splitTotal.toFixed(2)}</span>
+            <span className="font-bold text-[#38bdf8]">{money(splitTotal)}</span>
           </div>
 
           <div className="flex gap-2">

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import logoApp from "../../assets/images/logo-mark.png";
+import InventoryNotificationBell from "./InventoryNotificationBell";
 
 import {
     useDispatch,
@@ -264,6 +265,7 @@ const Header = memo(
             [
                 "premium",
                 "estandar",
+                "pro",
             ].includes(
                 plan
             );
@@ -345,53 +347,7 @@ const Header = memo(
          * ==========================================
          */
 
-        const lowStockQuery =
-            useQuery({
-                queryKey: [
-                    "inventory",
-                    "low-stock",
-                ],
 
-                enabled:
-                    canInventory &&
-                    isNotifOpen,
-
-                queryFn:
-                    async () => {
-                        const response =
-                            await api.get(
-                                "/api/inventory/low-stock"
-                            );
-
-
-                        return (
-                            response
-                                .data
-                                ?.items ||
-                            response
-                                .data
-                                ?.data
-                                ?.items ||
-                            []
-                        );
-                    },
-
-                staleTime:
-                    30_000,
-
-                refetchOnWindowFocus:
-                    false,
-            });
-
-
-        const lowStockItems =
-            lowStockQuery
-                .data ||
-            [];
-
-
-        const lowStockCount =
-            lowStockItems.length;
 
 
         /*
@@ -455,27 +411,7 @@ const Header = memo(
         );
 
 
-        const openInventoryFromNotif = (
-            itemId
-        ) => {
-            navigate(
-                "/admin",
-                {
-                    state: {
-                        tab:
-                            "inventory",
 
-                        focusItemId:
-                        itemId,
-                    },
-                }
-            );
-
-
-            setIsNotifOpen(
-                false
-            );
-        };
 
 
         return (
@@ -555,314 +491,10 @@ const Header = memo(
                         NOTIFICACIONES
                     ====================================== */}
 
-                    <div
-                        className="relative"
-
-                        ref={
-                            notifRef
-                        }
-                    >
-
-                        <button
-                            type="button"
-
-                            onClick={() =>
-                                setIsNotifOpen(
-                                    (
-                                        current
-                                    ) =>
-                                        !current
-                                )
-                            }
-
-                            className={`relative bg-gradient-to-br from-[#1f1f1f] to-[#252525] rounded-xl p-3 cursor-pointer border transition-all duration-200 group ${
-                                canInventory
-                                    ? "border-[#2a2a2a]/50 hover:border-sky-500/50 hover:scale-105 active:scale-95"
-                                    : "border-[#2a2a2a]/30 opacity-60 cursor-not-allowed"
-                            }`}
-
-                            disabled={
-                                !canInventory
-                            }
-
-                            title={
-                                canInventory
-                                    ? t(
-                                        "header.inventoryNotifications"
-                                    )
-                                    : t(
-                                        "header.inventoryPlanRequired"
-                                    )
-                            }
-                        >
-
-                            <Bell className="text-[#f5f5f5] text-xl group-hover:text-sky-400 transition-colors" />
-
-
-                            {canInventory &&
-                                lowStockCount >
-                                0 && (
-
-                                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-sky-500 text-black text-[11px] font-bold flex items-center justify-center border border-black/40">
-
-                                    {lowStockCount >
-                                    99
-                                        ? "99+"
-                                        : lowStockCount
-                                    }
-
-                                </span>
-
-                                )}
-
-                        </button>
-
-
-                        <AnimatePresence>
-
-                            {isNotifOpen &&
-                                canInventory && (
-
-                                    <motion.div
-                                        initial={{
-                                            opacity:
-                                                0,
-
-                                            y:
-                                                -10,
-
-                                            scale:
-                                                0.98,
-                                        }}
-
-                                        animate={{
-                                            opacity:
-                                                1,
-
-                                            y:
-                                                0,
-
-                                            scale:
-                                                1,
-                                        }}
-
-                                        exit={{
-                                            opacity:
-                                                0,
-
-                                            y:
-                                                -10,
-
-                                            scale:
-                                                0.98,
-                                        }}
-
-                                        transition={{
-                                            duration:
-                                                0.18,
-                                        }}
-
-                                        className="absolute right-0 mt-2 w-80 bg-gradient-to-br from-[#1f1f1f] to-[#252525] rounded-xl shadow-2xl border border-[#2a2a2a]/50 overflow-hidden z-50"
-                                    >
-
-                                        {/* HEADER NOTIFICACIONES */}
-
-                                        <div className="px-4 py-3 border-b border-[#2a2a2a]/50 flex items-center justify-between">
-
-                                            <div className="flex items-center gap-2">
-
-                                                <Package className="w-4 h-4 text-sky-400" />
-
-
-                                                <p className="text-sm font-semibold text-[#f5f5f5]">
-
-                                                    {t(
-                                                        "header.inventory"
-                                                    )}
-
-                                                </p>
-
-                                            </div>
-
-
-                                            <p className="text-xs text-[#ababab]">
-
-                                                {t(
-                                                    "header.lowStockCount",
-                                                    {
-                                                        count:
-                                                        lowStockCount,
-                                                    }
-                                                )}
-
-                                            </p>
-
-                                        </div>
-
-
-                                        {/* LISTA */}
-
-                                        <div className="max-h-80 overflow-auto">
-
-                                            {lowStockQuery
-                                                .isLoading
-                                                ? (
-
-                                                    <div className="px-4 py-4 text-sm text-[#ababab]">
-
-                                                        {t(
-                                                            "header.loading"
-                                                        )}
-
-                                                    </div>
-
-                                                )
-                                                : lowStockItems
-                                                    .length ===
-                                                0
-                                                    ? (
-
-                                                        <div className="px-4 py-4 text-sm text-[#ababab]">
-
-                                                            {t(
-                                                                "header.noLowStockAlerts"
-                                                            )}
-
-                                                        </div>
-
-                                                    )
-                                                    : (
-
-                                                        lowStockItems
-                                                            .slice(
-                                                                0,
-                                                                10
-                                                            )
-                                                            .map(
-                                                                (
-                                                                    item
-                                                                ) => (
-
-                                                                    <button
-                                                                        key={
-                                                                            item._id
-                                                                        }
-
-                                                                        onClick={() =>
-                                                                            openInventoryFromNotif(
-                                                                                item._id
-                                                                            )
-                                                                        }
-
-                                                                        className="w-full text-left px-4 py-3 hover:bg-sky-500/10 transition-colors border-b border-[#2a2a2a]/30"
-                                                                    >
-
-                                                                        <div className="flex items-center justify-between gap-3">
-
-                                                                            <div className="min-w-0">
-
-                                                                                <p className="text-sm text-[#f5f5f5] font-semibold truncate">
-
-                                                                                    {item.name}
-
-                                                                                </p>
-
-
-                                                                                <p className="text-xs text-[#ababab]">
-
-                                                                                    {t(
-                                                                                        "header.stock"
-                                                                                    )}:{" "}
-
-                                                                                    {item.stockCurrent}
-
-                                                                                    {" / "}
-
-                                                                                    {t(
-                                                                                        "header.minimum"
-                                                                                    )}:{" "}
-
-                                                                                    {item.stockMin}
-
-                                                                                    {" "}
-
-                                                                                    {item.unit
-                                                                                        ? `(${item.unit})`
-                                                                                        : ""
-                                                                                    }
-
-                                                                                </p>
-
-                                                                            </div>
-
-
-                                                                            <span className="text-xs font-semibold text-sky-400 whitespace-nowrap">
-
-                                                                            {t(
-                                                                                "header.lowStock"
-                                                                            )}
-
-                                                                        </span>
-
-                                                                        </div>
-
-                                                                    </button>
-
-                                                                )
-                                                            )
-
-                                                    )
-                                            }
-
-                                        </div>
-
-
-                                        {/* FOOTER */}
-
-                                        <div className="px-4 py-3 flex items-center justify-between">
-
-                                            <button
-                                                onClick={() =>
-                                                    openInventoryFromNotif(
-                                                        null
-                                                    )
-                                                }
-
-                                                className="text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors"
-                                            >
-
-                                                {t(
-                                                    "header.viewInventory"
-                                                )}
-
-                                            </button>
-
-
-                                            <button
-                                                onClick={() =>
-                                                    setIsNotifOpen(
-                                                        false
-                                                    )
-                                                }
-
-                                                className="text-sm text-[#ababab] hover:text-white transition-colors"
-                                            >
-
-                                                {t(
-                                                    "header.close"
-                                                )}
-
-                                            </button>
-
-                                        </div>
-
-                                    </motion.div>
-
-                                )}
-
-                        </AnimatePresence>
-
-                    </div>
+                    <InventoryNotificationBell
+                        enabled={canInventory}
+                        tenantKey={`${String(userData?.tenantId || userData?.tenant?.tenantId || userData?.tenant?._id || "default")}:${(() => { try { return localStorage.getItem("clientId") || "default"; } catch { return "default"; } })()}`}
+                    />
 
 
                     {/* ======================================
