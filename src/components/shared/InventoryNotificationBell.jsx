@@ -72,8 +72,12 @@ export default function InventoryNotificationBell({ enabled, tenantKey = "defaul
         refetchInterval: POLL_MS,
         refetchOnWindowFocus: true,
         staleTime: 30_000,
-        retry: 1,
+        retry: (count, error) => error?.response?.status !== 403 && count < 1,
     });
+
+    // 403 = el plan o el rol no tiene inventario: la campanita queda inactiva.
+    const forbidden = alertsQuery.error?.response?.status === 403;
+    const active = Boolean(enabled) && !forbidden;
 
     useEffect(() => {
         const onClick = (event) => {
@@ -119,17 +123,17 @@ export default function InventoryNotificationBell({ enabled, tenantKey = "defaul
         <div className="relative" ref={ref}>
             <button
                 type="button"
-                onClick={() => enabled && setOpen((v) => !v)}
-                disabled={!enabled}
-                title={enabled ? t("header.inventoryNotifications") : t("header.inventoryPlanRequired")}
+                onClick={() => active && setOpen((v) => !v)}
+                disabled={!active}
+                title={active ? t("header.inventoryNotifications") : t("header.inventoryPlanRequired")}
                 className={`relative bg-gradient-to-br from-[#1f1f1f] to-[#252525] rounded-xl p-3 border transition-all duration-200 group ${
-                    enabled
+                    active
                         ? "cursor-pointer border-[#2a2a2a]/50 hover:border-sky-500/50 hover:scale-105 active:scale-95"
                         : "border-[#2a2a2a]/30 opacity-60 cursor-not-allowed"
                 }`}
             >
                 <Bell className={`text-xl transition-colors ${unseenCount > 0 ? "text-sky-300" : "text-[#f5f5f5]"} group-hover:text-sky-400`} />
-                {enabled && unseenCount > 0 && (
+                {active && unseenCount > 0 && (
                     <span className={`absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center border border-black/40 ${hasCritical ? "bg-red-500 text-white" : "bg-sky-500 text-black"}`}>
                         {unseenCount > 99 ? "99+" : unseenCount}
                     </span>
@@ -137,7 +141,7 @@ export default function InventoryNotificationBell({ enabled, tenantKey = "defaul
             </button>
 
             <AnimatePresence>
-                {open && enabled && (
+                {open && active && (
                     <motion.div
                         initial={{ opacity: 0, y: -10, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}

@@ -174,6 +174,8 @@ const es = {
         "from": "Desde"
     },
     bill: {
+        gratuity: "Propina",
+        gratuityHelp: "Porcentaje sobre el subtotal antes de impuestos.",
         noTip: "Sin propina",
         items: "Artículos",
         note: "Nota",

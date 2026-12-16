@@ -613,7 +613,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
         setCustomerName("");
         setCustomerPhone("");
         setCustomerAddress("");
-        setManualTip("");
+        setManualTip(""); setTipPercent(null);
         setCustomerRnc("");
         setGuests(0);
 
@@ -683,6 +683,11 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
 
     const [manualTip, setManualTip] =
         useState("");
+
+    // Propina por porcentaje (EE. UU. y otros países fuera de RD):
+    // null = no elegida / manual, 0 = sin propina, 18/20/22 = porcentaje.
+    const [tipPercent, setTipPercent] =
+        useState(null);
 
     const [legalTipEnabled, setLegalTipEnabled] = useState(true);
     const [taxEnabled, setTaxEnabled] =
@@ -789,7 +794,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
 
     useEffect(() => {
         if (!order?._id) {
-            setManualTip("");
+            setManualTip(""); setTipPercent(null);
             return;
         }
 
@@ -891,7 +896,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
         if (
             !tipEnabledByTenant
         ) {
-            setManualTip("");
+            setManualTip(""); setTipPercent(null);
         }
     }, [
         tipEnabledByTenant,
@@ -1216,17 +1221,25 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
 // TIP MANUAL
 // ======================================================
 
-    // Porcentajes sugeridos: configurables en tenant.features.tip.suggestedPercents;
-    // por defecto los usuales en EE. UU. si la moneda es USD.
-    const suggestedTipPercents = (() => {
+    // Opciones de propina por porcentaje (fuera de RD). Configurables en
+    // tenant.features.tip.suggestedPercents; por defecto 18 / 20 / 22 %.
+    const gratuityOptions = (() => {
+        if (isDominicanTenant) return [];
         const configured = tenantInfo?.features?.tip?.suggestedPercents;
         if (Array.isArray(configured) && configured.length) {
-            return configured.map(Number).filter((n) => Number.isFinite(n) && n > 0).slice(0, 6);
+            return configured.map(Number).filter((n) => Number.isFinite(n) && n > 0).slice(0, 5);
         }
-        // En RD no se muestran por defecto (ya existe la propina legal).
-        if (isDominicanTenant) return [];
-        return String(localization?.currency || "").toUpperCase() === "USD" ? [15, 18, 20, 22] : [10, 15, 20];
+        return [18, 20, 22];
     })();
+
+    // Recalcular el monto si cambia la cuenta con un porcentaje elegido.
+    useEffect(() => {
+        if (!(Number(tipPercent) > 0)) return;
+        const amount = Number(((Number(base) || 0) * Number(tipPercent) / 100).toFixed(2));
+        const next = amount > 0 ? amount.toFixed(2) : "";
+        setManualTip((prev) => (prev === next ? prev : next));
+    }, [tipPercent, base]);
+
 
     const tip =
         tipEnabledByTenant
@@ -3356,6 +3369,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                                                 ""
                                             );
 
+                                    setTipPercent(null);
                                     setManualTip(
                                         value
                                     );
@@ -3379,40 +3393,6 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                         </div>
 
                     </div>
-
-                    {/* PROPINA SUGERIDA (% sobre el subtotal antes de impuestos) */}
-                    {suggestedTipPercents.length > 0 && Number(base) > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2 justify-end">
-                            {suggestedTipPercents.map((pct) => {
-                                const amount = Number(((Number(base) * pct) / 100).toFixed(2));
-                                const active = Math.abs(num(manualTip) - amount) < 0.005 && num(manualTip) > 0;
-                                return (
-                                    <button
-                                        key={pct}
-                                        type="button"
-                                        onClick={() => setManualTip(active ? "" : amount.toFixed(2))}
-                                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                                            active
-                                                ? "bg-[#15b1fa]/20 border-[#15b1fa]/60 text-[#7dd3fc]"
-                                                : "bg-[#1f1f1f] border-[#2a2a2a] text-[#ababab] hover:text-white"
-                                        }`}
-                                        title={money(amount)}
-                                    >
-                                        {pct}%
-                                    </button>
-                                );
-                            })}
-                            {num(manualTip) > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={() => setManualTip("")}
-                                    className="px-2.5 py-1.5 rounded-lg text-xs border bg-[#1f1f1f] border-[#2a2a2a] text-[#777] hover:text-white"
-                                >
-                                    {t("bill.noTip")}
-                                </button>
-                            )}
-                        </div>
-                    )}
                 </div>
                 )}
 
@@ -3443,6 +3423,46 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                     <div className="flex items-center justify-between mt-3">
                         <span className="text-xs text-[#ababab]">Propina legal</span>
                         <Switch checked={legalTipEnabled} onChange={setLegalTipEnabled} label="Propina legal" />
+                    </div>
+                )}
+
+                {/* PROPINA POR PORCENTAJE (EE. UU. / fuera de RD) */}
+                {tipEnabledByTenant && gratuityOptions.length > 0 && (
+                    <div className="mt-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs text-[#ababab]">{t("bill.gratuity")}</span>
+                            {Number(tipPercent) > 0 && (
+                                <span className="text-xs text-[#7dd3fc]">{money(num(manualTip))}</span>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-4 gap-1.5 mt-2">
+                            {[0, ...gratuityOptions].map((pct) => {
+                                const selected = pct === 0
+                                    ? tipPercent === 0
+                                    : Number(tipPercent) === pct;
+                                return (
+                                    <button
+                                        key={pct}
+                                        type="button"
+                                        onClick={() => {
+                                            setTipPercent(pct);
+                                            if (pct === 0) setManualTip("");
+                                        }}
+                                        className={`py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                                            selected
+                                                ? pct === 0
+                                                    ? "bg-[#2a2a2a] border-[#555] text-white"
+                                                    : "bg-[#15b1fa]/20 border-[#15b1fa]/60 text-[#7dd3fc]"
+                                                : "bg-[#1f1f1f] border-[#2a2a2a] text-[#ababab] hover:text-white"
+                                        }`}
+                                        title={pct > 0 ? money(Number(((Number(base) || 0) * pct / 100).toFixed(2))) : undefined}
+                                    >
+                                        {pct === 0 ? t("bill.noTip") : `${pct}%`}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <p className="text-[10px] text-[#666] mt-1">{t("bill.gratuityHelp")}</p>
                     </div>
                 )}
                 {isInternalDelivery && (

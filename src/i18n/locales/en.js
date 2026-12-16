@@ -166,6 +166,8 @@ const en = {
         "from": "From"
     },
     bill: {
+        gratuity: "Tip",
+        gratuityHelp: "Percentage of the subtotal before tax.",
         noTip: "No tip",
         items: "Items",
         note: "Note",

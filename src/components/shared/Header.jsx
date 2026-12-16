@@ -241,34 +241,59 @@ const Header = memo(
          * permanecen intactos.
          */
 
+        // El plan viene del tenant (redux); los datos del usuario no siempre lo traen.
+        const tenantPlan =
+            useSelector(
+                (state) =>
+                    state?.store?.tenant?.plan ??
+                    state?.tenant?.plan ??
+                    null
+            );
+
         const rawPlan =
-            (
-                userData
-                    ?.tenant
-                    ?.plan ||
-                userData
-                    ?.plan ||
-                userData
-                    ?.subscription
-                    ?.plan ||
+            String(
+                tenantPlan ||
+                userData?.tenant?.plan ||
+                userData?.plan ||
+                userData?.subscription?.plan ||
                 ""
-            ) +
-            "";
+            );
 
 
         const plan =
             rawPlan
+                .trim()
                 .toLowerCase();
 
 
-        const canInventory =
+        // Si el plan no se conoce en el navegador, dejamos que el backend decida
+        // (la ruta de inventario ya valida el plan y responde 403 si no aplica).
+        const planAllowsInventory =
+            !plan ||
             [
                 "premium",
                 "estandar",
+                "estándar",
                 "pro",
             ].includes(
                 plan
             );
+
+
+        // Solo administración (Owner/Admin) o quien tenga algún permiso de inventario.
+        const userRole =
+            String(userData?.role || "").trim().toLowerCase();
+
+        const inventoryPermissions =
+            userData?.permissions?.inventory || {};
+
+        const hasInventoryAccess =
+            ["owner", "admin", "superadmin"].includes(userRole) ||
+            Object.values(inventoryPermissions).some((v) => v === true);
+
+        const canInventory =
+            planAllowsInventory &&
+            hasInventoryAccess;
 
 
         /*
