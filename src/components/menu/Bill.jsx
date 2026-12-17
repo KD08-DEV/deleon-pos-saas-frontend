@@ -1732,7 +1732,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
             basePayload.customerDetails = {
                 name:
                     finalCustomerName ||
-                    "Consumidor Final",
+                    t("customerInfo.finalConsumer"),
 
                 phone:
                 finalCustomerPhone,
@@ -3418,7 +3418,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
 
                         <Switch
                             checked={taxEnabled}
-                            label={isDominicanTenant ? "ITBIS" : "Impuestos"}
+                            label={isDominicanTenant ? "ITBIS" : t("bill.taxes")}
                             onChange={
                                 setTaxEnabled
                             }

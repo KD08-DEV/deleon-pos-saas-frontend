@@ -582,7 +582,7 @@ const BottomNav = memo(() => {
     const handleCreateOrder = async () => {
         if(customerLock.current)return;customerLock.current=true;setCustomerBusy(true);setCustomerError('');
         try {
-            const body={name:name.trim()||'Consumidor Final',phone:phone.trim(),address:address.trim(),taxIdentity:taxIdentity.value?.trim()?taxIdentity:null,confirmDistinctPerson:distinctConfirmed};
+            const body={name:name.trim()||t('customerInfo.finalConsumer'),phone:phone.trim(),address:address.trim(),taxIdentity:taxIdentity.value?.trim()?taxIdentity:null,confirmDistinctPerson:distinctConfirmed};
             let customer={...body,_id:null};
             if(selectedCustomerId||name.trim()||phone.trim()||taxIdentity.value?.trim()){
                 const response=selectedCustomerId?await api.patch('/api/customer/'+selectedCustomerId,body):await createCustomerMutation.mutateAsync(body);
