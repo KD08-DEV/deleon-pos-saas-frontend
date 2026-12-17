@@ -16,6 +16,7 @@ import LanguageSync
     from "./i18n/LanguageSync.jsx";
 import BusinessTypeSync
     from "./i18n/BusinessTypeSync.jsx";
+import LiteralTranslator from "./i18n/LiteralTranslator.jsx";
 
 // Borra exclusivamente restos de cache API anteriores, sin borrar el shell offline.
 purgeLegacyApiCaches().catch((error) =>
@@ -39,6 +40,7 @@ createRoot(document.getElementById("root")).render(
       <Provider store={store}>
           <LanguageSync />
           <BusinessTypeSync />
+          <LiteralTranslator />
         <SnackbarProvider autoHideDuration={3000}>
           <QueryClientProvider client={queryClient} >
             <App />
