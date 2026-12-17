@@ -5,6 +5,7 @@ import { HandCoins, Download } from "lucide-react";
 import api from "../../lib/api";
 import useTenant from "../../hooks/useTenant";
 import { formatMoney, getTenantLocalization, getTodayYMD } from "../../lib/localization";
+import TipPoolPanel from "./TipPoolPanel";
 
 const cardCls = "rounded-2xl border border-gray-800/30 bg-[#0b0b0b]/60 p-4";
 const inputCls = "px-3 py-2 rounded-xl bg-[#151515] border border-white/15 text-white text-sm";
@@ -120,6 +121,8 @@ export default function TipsReport() {
                     </table>
                 )}
             </div>
+
+            <TipPoolPanel from={from} to={to} money={money} />
         </div>
     );
 }
