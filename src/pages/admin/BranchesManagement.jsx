@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import api, { getScope, setScope } from "../../lib/api";
 import EcfBranchOverview from "./EcfBranchOverview";
+import BranchTaxesEditor from "./BranchTaxesEditor";
+import useTenant from "../../hooks/useTenant";
 
 // Gestión visual de sucursales. Los datos y permisos se vuelven a validar en backend.
 export default function BranchesManagement({ isOwner = false }) {
@@ -12,6 +14,11 @@ export default function BranchesManagement({ isOwner = false }) {
   const L = (es, en) => english ? en : es;
   const qc = useQueryClient();
   const creating = useRef(false);
+  const { tenantInfo } = useTenant();
+  // Fuera de RD: sin e-CF y con impuestos por sucursal (sales tax por ciudad/condado).
+  const isDominican = String(tenantInfo?.localization?.countryCode || "DO").toUpperCase() === "DO";
+  const companyTaxes = (tenantInfo?.taxConfig?.taxes || []).filter((t) => t.active !== false);
+  const [taxesOpenFor, setTaxesOpenFor] = useState("");
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
@@ -109,7 +116,7 @@ export default function BranchesManagement({ isOwner = false }) {
     window.location.assign("/");
   }
   return <section className="space-y-5 text-white">
-    {isOwner && <EcfBranchOverview />}
+    {isOwner && isDominican && <EcfBranchOverview />}
     <div>
       <h2 className="text-2xl font-bold">{L("Sucursales", "Branches")}</h2>
       <p className="text-sm text-gray-400">{L("Cada sede conserva sus mesas, ventas, caja e inventario. El menú compartido sincroniza solo platos sin stock ni recetas.", "Each location has separate tables, sales, register and inventory. Shared menu syncs only items without stock or recipes.")}</p>
@@ -118,24 +125,27 @@ export default function BranchesManagement({ isOwner = false }) {
     {info && <div role="status" className="rounded-lg bg-emerald-950 border border-emerald-700 p-3 text-emerald-200">{info}</div>}
     {isLoading && <p>{L("Cargando sucursales…", "Loading branches…")}</p>}
     {isError && <p className="text-red-300">{L("No fue posible cargar las sucursales.", "Could not load branches.")}</p>}
-    <p className="rounded-lg border border-sky-500/40 bg-sky-950/20 p-3 text-sm text-sky-100">{L("Fase 12.6.2.1: activa e-CF independientemente en la principal o en cada sucursal. El POS puede emitir E31/E32 SOLO en sandbox interno desde sucursales habilitadas, con permisos y perfil fiscal válido. Si se desactiva, el POS permite factura normal y NCF B01/B02 cuando existan rangos NCF válidos y habilitados. Producción DGII permanece bloqueada en secundarias. El RNC, certificado y secuencias son compartidos por contribuyente.", "Phase 12.6.2.1: activate e-CF independently for main and secondary branches. The POS may issue E31/E32 in internal sandbox if the branch and all fiscal controls allow it. Disabled branches can issue normal invoices. Production stays blocked for secondary branches. Taxpayer identity, certificate and sequences stay shared.")}</p>
+    {isDominican && <p className="rounded-lg border border-sky-500/40 bg-sky-950/20 p-3 text-sm text-sky-100">{L("Fase 12.6.2.1: activa e-CF independientemente en la principal o en cada sucursal. El POS puede emitir E31/E32 SOLO en sandbox interno desde sucursales habilitadas, con permisos y perfil fiscal válido. Si se desactiva, el POS permite factura normal y NCF B01/B02 cuando existan rangos NCF válidos y habilitados. Producción DGII permanece bloqueada en secundarias. El RNC, certificado y secuencias son compartidos por contribuyente.", "Phase 12.6.2.1: activate e-CF independently for main and secondary branches. The POS may issue E31/E32 in internal sandbox if the branch and all fiscal controls allow it. Disabled branches can issue normal invoices. Production stays blocked for secondary branches. Taxpayer identity, certificate and sequences stay shared.")}</p>}
     <div className="grid gap-3">
       {branches.map(branch => <div key={branch.clientId} className="rounded-xl border border-gray-700 bg-[#171717] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0"><div className="font-semibold">{branch.name} {branch.clientId === currentBranch && <span className="text-xs text-emerald-400">({L("actual", "current")})</span>}</div>
           <p className="text-xs text-gray-400">{branch.address || "—"} · {branch.phone || "—"}</p>
           <p className="text-xs text-gray-500">{term(L("Menú", "Menu"))}: {branch.menuMode === "shared" ? L("compartido", "shared") : L("independiente", "independent")}</p>
-          <p className="text-xs text-sky-300">{branch.ecf?.enabled
+          {!isDominican && branch.clientId !== "default" && (branch.taxOverrides || []).length > 0 && <p className="text-xs text-amber-300">{L("Impuestos propios de esta sucursal", "Branch-specific taxes")}</p>}
+          {isDominican && <p className="text-xs text-sky-300">{branch.ecf?.enabled
             ? L("e-CF: activado para esta sede (sujeto a permisos y sandbox)", "e-CF: enabled for this branch (sandbox controls apply)")
-            : L("e-CF: desactivado para esta sede", "e-CF: disabled for this branch")}</p>
+            : L("e-CF: desactivado para esta sede", "e-CF: disabled for this branch")}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={!branch.isActive || currentBranch === branch.clientId} onClick={() => switchTo(branch)} className="rounded bg-blue-700 px-3 py-2 text-sm disabled:opacity-40">{L("Entrar", "Switch")}</button>
-          <button type="button" disabled={Boolean(busyId) || !branch.isActive} onClick={() => configureBranchEcf(branch)} className="rounded border border-sky-600/70 bg-sky-950/30 px-3 py-2 text-sm text-sky-200 disabled:opacity-50">{branch.ecf?.enabled ? L("Desactivar e-CF", "Disable e-CF") : L("Activar e-CF", "Enable e-CF")}</button>
+          {!isDominican && branch.clientId !== "default" && <button type="button" onClick={() => setTaxesOpenFor(taxesOpenFor === branch.clientId ? "" : branch.clientId)} className="rounded border border-amber-500/60 bg-amber-950/20 px-3 py-2 text-sm text-amber-200">{L("Impuestos", "Taxes")}</button>}
+          {isDominican && <button type="button" disabled={Boolean(busyId) || !branch.isActive} onClick={() => configureBranchEcf(branch)} className="rounded border border-sky-600/70 bg-sky-950/30 px-3 py-2 text-sm text-sky-200 disabled:opacity-50">{branch.ecf?.enabled ? L("Desactivar e-CF", "Disable e-CF") : L("Activar e-CF", "Enable e-CF")}</button>}
           {multiClient && branch.clientId !== "default" && <>
             <button type="button" disabled={Boolean(busyId)} onClick={() => changeMode(branch, branch.menuMode === "shared" ? "independent" : "shared")} className="rounded bg-gray-700 px-3 py-2 text-sm disabled:opacity-50">{branch.menuMode === "shared" ? L("Usar menú propio", "Use own menu") : L("Compartir menú principal", "Share main menu")}</button>
             {branch.menuMode === "shared" && <button type="button" disabled={Boolean(busyId)} onClick={() => syncBranch(branch)} className="rounded bg-sky-600 px-3 py-2 text-sm disabled:opacity-50">{L("Sincronizar platos", "Sync menu")}</button>}
           </>}
         </div>
+        {taxesOpenFor === branch.clientId && <BranchTaxesEditor branch={branch} taxes={companyTaxes} L={L} onSaved={() => refetch()} />}
       </div>)}
     </div>
     <p className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-gray-300">{L("Sucursales en uso", "Branches in use")}: {policy?.used ?? branches.length}/{!policy ? "—" : maxBranches == null ? L("Sin límite", "Unlimited") : maxBranches} ({L("incluye principal", "including main location")})</p>
