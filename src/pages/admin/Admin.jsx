@@ -38,6 +38,7 @@ import {
 import ExpenseCategories from "./ExpenseCategories";
 import Expenses from "./Expenses";
 import PayrollRuns from "./PayrollRuns";
+import AttendancePanel from "./AttendancePanel";
 import FinanceSummary from "./FinanceSummary";
 import PrintersConfig from "./PrintersConfig.jsx";
 import useTenant from "../../hooks/useTenant";
@@ -2981,11 +2982,13 @@ const Admin = () => {
                                             )}
 
 
+                                        {tab === "attendance" && (
+                                            <AttendancePanel />
+                                        )}
+
                                         {(
                                             tab ===
-                                            "schedules" ||
-                                            tab ===
-                                            "attendance"
+                                            "schedules"
                                         ) && (
 
                                             <div className="flex flex-col items-center justify-center py-20 px-4 text-center">

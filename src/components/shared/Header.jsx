@@ -19,6 +19,7 @@ import {
 
 import logoApp from "../../assets/images/logo-mark.png";
 import InventoryNotificationBell from "./InventoryNotificationBell";
+import TimeClockButton from "./TimeClockButton";
 
 import {
     useDispatch,
@@ -515,6 +516,9 @@ const Header = memo(
                     {/* ======================================
                         NOTIFICACIONES
                     ====================================== */}
+
+                    {/* Reloj de asistencia (entrada/salida de cada empleado) */}
+                    {userData?.role !== "SuperAdmin" && <TimeClockButton />}
 
                     <InventoryNotificationBell
                         enabled={canInventory}
