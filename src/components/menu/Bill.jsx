@@ -2647,6 +2647,12 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                 void openIssuedEcfForPrint();
                 return;
             }
+            if (detail.code === "ECF_DGII_AUTH_REJECTED") {
+                // La DGII rechazó el certificado ANTES de cobrar: no se cobró la orden
+                // ni se usó ningún e-NCF, así que se puede reintentar cuando se corrija.
+                enqueueSnackbar(`No se cobró la orden ni se usó ningún número e-CF. ${detail.message || "La DGII rechazó el certificado."}`, {variant:"error",autoHideDuration:20000});
+                return;
+            }
             if (detail.code === "ECF_ISSUE_REQUIRES_RECOVERY") {
                 ecfRecoveryOrderIdRef.current = detail.orderId || "pendiente";
                 enqueueSnackbar(`Orden ${detail.orderId || "pendiente"}: el e-CF requiere recuperación. Consulta su estado; NO vuelvas a cobrar ni facturar. ${detail.message || ""}`, {variant:"error",autoHideDuration:16000});
