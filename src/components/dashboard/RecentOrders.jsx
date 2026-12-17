@@ -8,9 +8,14 @@ import {
 } from "@tanstack/react-query";
 import { enqueueSnackbar } from "notistack";
 import { getOrders, updateOrder  } from "../../https/index";
-import { formatDateAndTime } from "../../utils";
+import useTenant from "../../hooks/useTenant";
+import { getTenantLocalization, formatDateTime } from "../../lib/localization";
 
 const RecentOrders = () => {
+    // Fecha y hora con el formato y la zona horaria del negocio (MM/DD en EE. UU.).
+    const { tenantInfo } = useTenant();
+    const localization = getTenantLocalization(tenantInfo);
+    const formatDateAndTime = (value) => formatDateTime(value, localization);
     const queryClient = useQueryClient();
 
     const handleStatusChange = ({ orderId, orderStatus }) => {

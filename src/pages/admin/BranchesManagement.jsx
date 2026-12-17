@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import api, { getScope, setScope } from "../../lib/api";
 import EcfBranchOverview from "./EcfBranchOverview";
 import BranchTaxesEditor from "./BranchTaxesEditor";
+import BranchTimezoneField from "./BranchTimezoneField";
 import useTenant from "../../hooks/useTenant";
 
 // Gestión visual de sucursales. Los datos y permisos se vuelven a validar en backend.
@@ -138,14 +139,17 @@ export default function BranchesManagement({ isOwner = false }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={!branch.isActive || currentBranch === branch.clientId} onClick={() => switchTo(branch)} className="rounded bg-blue-700 px-3 py-2 text-sm disabled:opacity-40">{L("Entrar", "Switch")}</button>
-          {!isDominican && branch.clientId !== "default" && <button type="button" onClick={() => setTaxesOpenFor(taxesOpenFor === branch.clientId ? "" : branch.clientId)} className="rounded border border-amber-500/60 bg-amber-950/20 px-3 py-2 text-sm text-amber-200">{L("Impuestos", "Taxes")}</button>}
+          {!isDominican && branch.clientId !== "default" && <button type="button" onClick={() => setTaxesOpenFor(taxesOpenFor === branch.clientId ? "" : branch.clientId)} className="rounded border border-amber-500/60 bg-amber-950/20 px-3 py-2 text-sm text-amber-200">{L("Impuestos y hora", "Taxes & time zone")}</button>}
           {isDominican && <button type="button" disabled={Boolean(busyId) || !branch.isActive} onClick={() => configureBranchEcf(branch)} className="rounded border border-sky-600/70 bg-sky-950/30 px-3 py-2 text-sm text-sky-200 disabled:opacity-50">{branch.ecf?.enabled ? L("Desactivar e-CF", "Disable e-CF") : L("Activar e-CF", "Enable e-CF")}</button>}
           {multiClient && branch.clientId !== "default" && <>
             <button type="button" disabled={Boolean(busyId)} onClick={() => changeMode(branch, branch.menuMode === "shared" ? "independent" : "shared")} className="rounded bg-gray-700 px-3 py-2 text-sm disabled:opacity-50">{branch.menuMode === "shared" ? L("Usar menú propio", "Use own menu") : L("Compartir menú principal", "Share main menu")}</button>
             {branch.menuMode === "shared" && <button type="button" disabled={Boolean(busyId)} onClick={() => syncBranch(branch)} className="rounded bg-sky-600 px-3 py-2 text-sm disabled:opacity-50">{L("Sincronizar platos", "Sync menu")}</button>}
           </>}
         </div>
-        {taxesOpenFor === branch.clientId && <BranchTaxesEditor branch={branch} taxes={companyTaxes} L={L} onSaved={() => refetch()} />}
+        {taxesOpenFor === branch.clientId && <>
+          <BranchTimezoneField branch={branch} companyTimezone={tenantInfo?.localization?.companyTimezone || tenantInfo?.localization?.timezone} L={L} onSaved={() => refetch()} />
+          <BranchTaxesEditor branch={branch} taxes={companyTaxes} L={L} onSaved={() => refetch()} />
+        </>}
       </div>)}
     </div>
     <p className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-gray-300">{L("Sucursales en uso", "Branches in use")}: {policy?.used ?? branches.length}/{!policy ? "—" : maxBranches == null ? L("Sin límite", "Unlimited") : maxBranches} ({L("incluye principal", "including main location")})</p>
