@@ -1,4 +1,5 @@
 import { confirmDialog } from "../../lib/dialogs";
+import { tableOperationMessage } from "../../lib/tableOperations";
 import useRncLookup from "../../hooks/useRncLookup";
 import React, {
     useCallback,
@@ -1165,9 +1166,13 @@ const OrderCard = ({
         } catch (err) {
             console.error("Error updating status:", err);
             const serverCode = err?.response?.data?.code || err?.response?.data?.message;
+            // Reglas fiscales al cancelar: mensajes claros en vez del código.
+            const fiscalCodes = ["ECF_ISSUED_USE_CREDIT_NOTE", "ONLY_ADMIN_CAN_CANCEL_NCF_ORDER", "NO_PERMISSION_TO_CANCEL_ORDER"];
             enqueueSnackbar(
-                serverCode ? `No se pudo cambiar el estado: ${serverCode}` : "No se pudo cambiar el estado de la orden.",
-                { variant: "error" }
+                fiscalCodes.includes(serverCode)
+                    ? tableOperationMessage(err)
+                    : serverCode ? `No se pudo cambiar el estado: ${serverCode}` : "No se pudo cambiar el estado de la orden.",
+                { variant: "error", autoHideDuration: 9000 }
             );
         } finally {
             statusUpdateLock.current = false;

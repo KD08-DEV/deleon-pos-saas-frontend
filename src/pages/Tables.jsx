@@ -1,6 +1,7 @@
 import api from "../lib/api";
 import MoveTableAction from "../components/tables/MoveTableAction";
-import { refreshTableViews, tableOperationMessage } from "../lib/tableOperations";
+import { refreshTableViews, tableOperationMessage, describeUnbilledOrder } from "../lib/tableOperations";
+import { confirmDialog } from "../lib/dialogs";
 import React, { useEffect } from "react";
 import { setDraftContext, clearDraftContext } from "../redux/slices/customerSlice";
 import { removeAllItems } from "../redux/slices/cartSlice";
@@ -20,7 +21,7 @@ import { useTranslation } from "react-i18next";
 
 
 export default function Tables() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const releaseLock = React.useRef(false);
     const moveLock = React.useRef(false);
     const [moveBusy, setMoveBusy] = React.useState(false);
@@ -878,6 +879,31 @@ export default function Tables() {
             closeTableActionModal();
         } catch (error) {
             setReleaseConfirmModal(previous => ({ ...previous, loading: false }));
+            const activeOrderId = getOrderIdFromTable(table);
+            // Cuenta SIN facturar y sin comprobante: se puede desocupar borrando todo.
+            if (activeOrderId && error?.response?.data?.code === "ORDER_NOT_INVOICED") {
+                setReleaseConfirmModal({ open: false, table: null, loading: false });
+                const english = String(i18n?.resolvedLanguage || i18n?.language || "es").startsWith("en");
+                const ok = await confirmDialog({
+                    title: english ? "Free the table without invoicing?" : "¿Desocupar la mesa sin facturar?",
+                    message: describeUnbilledOrder(table?.currentOrder, english),
+                    confirmText: english ? "Yes, delete and free table" : "Sí, borrar y desocupar",
+                    cancelText: english ? "Back" : "Volver",
+                    danger: true,
+                });
+                if (!ok) return;
+                try {
+                    await api.post(`/api/order/${encodeURIComponent(activeOrderId)}/discard-and-vacate`, { reason: "Mesa desocupada sin facturar" });
+                    dispatch(removeAllItems());
+                    dispatch(clearDraftContext());
+                    await refreshTableViews(queryClient);
+                    enqueueSnackbar(english ? "Table freed. The unbilled order was cancelled." : "Mesa desocupada. La cuenta sin facturar se canceló.", { variant: "success" });
+                    closeTableActionModal();
+                } catch (discardError) {
+                    enqueueSnackbar(tableOperationMessage(discardError), { variant: "error" });
+                }
+                return;
+            }
             enqueueSnackbar(tableOperationMessage(error), { variant: "error" });
         } finally { releaseLock.current = false; }
     };
