@@ -1306,9 +1306,6 @@ const Admin = () => {
                         t(
                             "admin.menu.items.attendance.description"
                         ),
-
-                    comingSoon:
-                        true,
                 },
             ],
         },

@@ -398,6 +398,12 @@ export const LITERALS_EN = {
     "La mesa tiene varias cuentas. Cancela o cobra cada una desde Cuentas de la mesa.": "The table has several checks. Cancel or charge each one from the table's checks.",
     "No tienes permiso para cancelar órdenes. Pide a un administrador que lo haga.": "You don't have permission to cancel orders. Ask an administrator to do it.",
     "Esta orden no tiene mesa asignada.": "This order has no table assigned.",
+    "La factura ya emitida se conservará. No se generará otro comprobante ni se volverá a cobrar.": "The invoice already issued is kept. No new receipt is created and the customer is not charged again.",
+    "Sí, cerrar y desocupar": "Yes, close and free table",
+    "Cerrando mesa…": "Closing table…",
+    "Dividir cuenta": "Split check",
+    "Propina legal": "Service charge",
+    "Si la cuenta ya está facturada, la mesa queda disponible y la orden no cambia. Si tiene productos sin facturar, te pediremos confirmar antes de borrarla.": "If the check is already invoiced, the table becomes available and the order stays the same. If it has items that were not invoiced, you will be asked to confirm before it is deleted.",
     // Fragmentos: React separa en varios textos las frases que llevan números.
     ". Sus órdenes y cuentas por cobrar pasarán a ese cliente y los repetidos dejarán de aparecer.": ". Their orders and receivables will move to that customer and the duplicates will no longer appear.",
     "Se unirán": "Merging",

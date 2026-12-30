@@ -4100,7 +4100,7 @@ const Bill = ({ orderId, order, setIsOrderModalOpen }) => {
                             </div>
                         </div>
                         <div className="mt-4 rounded-xl border border-emerald-700/35 bg-emerald-950/25 p-3 text-sm text-emerald-200">
-                            La factura ya emitida se conservará. No se generará otro e-NCF ni se volverá a cobrar.
+                            La factura ya emitida se conservará. No se generará otro comprobante ni se volverá a cobrar.
                         </div>
                         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             <button type="button" disabled={releaseFromInvoiceLoading}

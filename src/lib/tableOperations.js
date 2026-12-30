@@ -26,6 +26,7 @@ export function tableOperationMessage(error) {
         TABLE_HAS_MULTIPLE_ACCOUNTS: "Esta mesa tiene varias cuentas. No se puede trasladar una cuenta de forma aislada.",
         TABLE_OR_ORDER_NOT_FOUND: "No se encontró la mesa o la orden en la sucursal actual.",
         ECF_ISSUED_USE_CREDIT_NOTE: "Esta cuenta ya tiene un e-CF enviado a la DGII. No se puede cancelar: corrígela con una nota de crédito (E34) desde Caja.",
+        ECF_DOCUMENT_EXISTS: "Esta cuenta ya tiene un e-CF enviado a la DGII. No se puede cancelar: corrígela con una nota de crédito (E34) desde Caja.",
         ONLY_ADMIN_CAN_CANCEL_NCF_ORDER: "Esta cuenta ya tiene NCF (B01/B02). Solo un administrador puede cancelarla.",
         ORDER_ALREADY_INVOICED: "Esta cuenta ya está facturada. No se puede borrar al desocupar la mesa.",
         ORDER_HAS_CREDIT_HISTORY: "Esta cuenta tiene historial de crédito. Revísala en Cuentas por cobrar.",

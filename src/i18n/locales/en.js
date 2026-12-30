@@ -682,7 +682,7 @@ const en = {
             "Release table",
 
         releaseDescription:
-            "The table will become available, but the active order will remain unchanged. It will not be cancelled or invoiced.",
+            "If the check is already invoiced, the table becomes available and the order stays the same. If it has items that were not invoiced, you will be asked to confirm before it is deleted.",
 
         releasing:
             "Releasing...",

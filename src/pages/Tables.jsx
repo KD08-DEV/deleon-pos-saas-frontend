@@ -883,6 +883,7 @@ export default function Tables() {
             // Cuenta SIN facturar y sin comprobante: se puede desocupar borrando todo.
             if (activeOrderId && error?.response?.data?.code === "ORDER_NOT_INVOICED") {
                 setReleaseConfirmModal({ open: false, table: null, loading: false });
+                releaseLock.current = false;
                 const english = String(i18n?.resolvedLanguage || i18n?.language || "es").startsWith("en");
                 const ok = await confirmDialog({
                     title: english ? "Free the table without invoicing?" : "¿Desocupar la mesa sin facturar?",
@@ -891,13 +892,15 @@ export default function Tables() {
                     cancelText: english ? "Back" : "Volver",
                     danger: true,
                 });
-                if (!ok) return;
+                if (!ok || releaseLock.current) return;
+                releaseLock.current = true;
                 try {
                     await api.post(`/api/order/${encodeURIComponent(activeOrderId)}/discard-and-vacate`, { reason: "Mesa desocupada sin facturar" });
                     dispatch(removeAllItems());
                     dispatch(clearDraftContext());
                     await refreshTableViews(queryClient);
                     enqueueSnackbar(english ? "Table freed. The unbilled order was cancelled." : "Mesa desocupada. La cuenta sin facturar se canceló.", { variant: "success" });
+                    releaseLock.current = false;
                     closeTableActionModal();
                 } catch (discardError) {
                     enqueueSnackbar(tableOperationMessage(discardError), { variant: "error" });

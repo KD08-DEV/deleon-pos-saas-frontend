@@ -724,7 +724,7 @@ const es = {
             "Desocupar mesa",
 
         releaseDescription:
-            "La mesa quedará disponible, pero la orden activa se mantendrá igual. No será cancelada ni facturada.",
+            "Si la cuenta ya está facturada, la mesa queda disponible y la orden no cambia. Si tiene productos sin facturar, te pediremos confirmar antes de borrarla.",
 
         releasing:
             "Desocupando...",

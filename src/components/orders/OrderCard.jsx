@@ -1167,7 +1167,7 @@ const OrderCard = ({
             console.error("Error updating status:", err);
             const serverCode = err?.response?.data?.code || err?.response?.data?.message;
             // Reglas fiscales al cancelar: mensajes claros en vez del código.
-            const fiscalCodes = ["ECF_ISSUED_USE_CREDIT_NOTE", "ONLY_ADMIN_CAN_CANCEL_NCF_ORDER", "NO_PERMISSION_TO_CANCEL_ORDER"];
+            const fiscalCodes = ["ECF_ISSUED_USE_CREDIT_NOTE", "ECF_DOCUMENT_EXISTS", "ONLY_ADMIN_CAN_CANCEL_NCF_ORDER", "NO_PERMISSION_TO_CANCEL_ORDER"];
             enqueueSnackbar(
                 fiscalCodes.includes(serverCode)
                     ? tableOperationMessage(err)
