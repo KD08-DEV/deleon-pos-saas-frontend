@@ -7026,6 +7026,9 @@ const es = {
 
             creditSales:
                 "Ventas a crédito (CxC)",
+
+            creditNoteRefunds:
+                "Devoluciones (notas de crédito)",
         },
 
         table: {

@@ -6998,6 +6998,9 @@ const en = {
 
             creditSales:
                 "Credit sales (A/R)",
+
+            creditNoteRefunds:
+                "Refunds (credit notes)",
         },
 
         table: {

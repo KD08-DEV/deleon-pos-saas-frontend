@@ -1616,6 +1616,22 @@ const CashRegister = () => {
         receivableCashSummaryResp?.data ||
         receivableCashSummaryResp ||
         {};
+
+    // Notas de crédito E34 del día: el dinero devuelto sale de la caja por el
+    // mismo medio con que se cobró la factura original.
+    const { data: creditNoteRefundsResp } = useQuery({
+        queryKey: ["cash-session", "credit-note-refunds", selectedYMD, registerFilterValue || "ALL"],
+        queryFn: async () => {
+            const params = { dateYMD: selectedYMD };
+            if (registerFilterValue && registerFilterValue !== ALL_REGISTERS_ID) params.registerId = registerFilterValue;
+            const res = await api.get("/api/admin/cash-session/credit-note-refunds", { params });
+            return res.data;
+        },
+        enabled: Boolean(selectedYMD),
+        staleTime: 10_000,
+        retry: 0,
+    });
+    const creditNoteRefunds = creditNoteRefundsResp?.data || {};
     // Fondo inicial (menudo)
     const [openingCashInput, setOpeningCashInput] = useState("");
     const openingEditedRef = useRef(false);
@@ -3053,7 +3069,8 @@ const CashRegister = () => {
         openingInitial,
         addedTotal,
         expensesSummary = { totalExpenses: 0, cashExpenses: 0 },
-        receivableSummary = {}
+        receivableSummary = {},
+        refundsSummary = {}
     ) => {
         const buckets = {
             efectivo: {
@@ -3201,6 +3218,24 @@ const CashRegister = () => {
 
         grandTotal += receivablePaymentsTotal;
 
+        /*
+         * Devoluciones por notas de crédito: restan del medio con que se cobró
+         * la factura original (efectivo sale de la caja, tarjeta se reversa, etc.).
+         */
+        const refundsByMethod = refundsSummary?.byMethod || {};
+        const refundsCash = safeNumber(refundsByMethod.Efectivo);
+        const refundsCard = safeNumber(refundsByMethod.Tarjeta);
+        const refundsTransfer = safeNumber(refundsByMethod.Transferencia);
+        const refundsOther = safeNumber(refundsByMethod.Otros);
+        const refundsTotal = safeNumber(refundsSummary?.total);
+        const refundsCount = safeNumber(refundsSummary?.count);
+
+        buckets.efectivo.total -= refundsCash;
+        buckets.tarjeta.total -= refundsCard;
+        buckets.transferencia.total -= refundsTransfer;
+        buckets.otros.total -= refundsOther;
+        grandTotal -= refundsTotal;
+
         const openingVal = safeNumber(openingInitial);
         const addedVal = safeNumber(addedTotal);
 
@@ -3251,6 +3286,14 @@ const CashRegister = () => {
             receivablePaymentsTotal,
 
             receivableNetImpact: receivablePaymentsTotal - creditSales,
+
+            // Notas de crédito (devoluciones)
+            refundsCash,
+            refundsCard,
+            refundsTransfer,
+            refundsOther,
+            refundsTotal,
+            refundsCount,
         };
     };
     // Resumen basado en los últimos 10 registros
@@ -3262,7 +3305,8 @@ const CashRegister = () => {
                 openingInitial,
                 addedTotal,
                 expensesSummary,
-                receivableCashSummary
+                receivableCashSummary,
+                creditNoteRefunds
             ),
         [
             rawDayReports,
@@ -3271,6 +3315,7 @@ const CashRegister = () => {
             expensesSummary,
             i18n.resolvedLanguage,
             receivableCashSummary,
+            creditNoteRefunds,
         ]
     );
 // Resumen de ventas:
@@ -4039,6 +4084,7 @@ const CashRegister = () => {
             queryClient.invalidateQueries({
                 queryKey: ["order-ecf-adjustments", ecfAdjustmentModal?.order?._id],
             });
+            queryClient.invalidateQueries({ queryKey: ["cash-session", "credit-note-refunds"] });
         },
         onError: (error) => {
             console.error("[issueEcfAdjustmentMutation] error:", error);
@@ -5700,6 +5746,14 @@ const CashRegister = () => {
                             total: summaryCashClosure.creditSales * -1,
                             count: summaryCashClosure.creditSalesCount,
                         }],
+
+                        ...(safeNumber(summaryCashClosure.refundsTotal) > 0
+                            ? [["notas-credito", {
+                                label: t("cashRegisterPage.salesSummary.creditNoteRefunds", "Devoluciones (notas de crédito)"),
+                                total: safeNumber(summaryCashClosure.refundsTotal) * -1,
+                                count: summaryCashClosure.refundsCount,
+                            }]]
+                            : []),
 
                         ["pedidoya", summaryCashClosure.buckets.pedidoya],
                         ["ubereats", summaryCashClosure.buckets.ubereats],

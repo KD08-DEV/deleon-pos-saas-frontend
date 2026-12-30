@@ -80,7 +80,31 @@ const normalizeTaxIdentity = (
 // IDENTIFICACIÓN DEL NEGOCIO
 // ======================================================
 
+const DOMINICAN_TAX_ID_TYPES = ["RNC", "CEDULA", "CÉDULA"];
+
+/*
+ * Fuera de República Dominicana no se muestra "RNC" ni "Cédula" en facturas,
+ * aunque el dato se haya guardado así (por ejemplo, una empresa que se cambió
+ * de país). Se muestra como identificación fiscal genérica.
+ */
+const relabelForCountry = (identity, tenantCountryCode) => {
+    if (!identity) return identity;
+    const country = String(tenantCountryCode || identity.countryCode || "").trim().toUpperCase();
+    if (!country || country === "DO") return identity;
+    const type = String(identity.type || "").trim().toUpperCase();
+    const label = String(identity.label || "").trim().toUpperCase();
+    if (!DOMINICAN_TAX_ID_TYPES.includes(type) && !DOMINICAN_TAX_ID_TYPES.includes(label)) return identity;
+    return { ...identity, countryCode: country, type: "TAX_ID", label: "Tax ID" };
+};
+
 export const getBusinessTaxIdentity = (
+    tenantInfo = {}
+) => relabelForCountry(
+    getBusinessTaxIdentityRaw(tenantInfo),
+    tenantInfo?.localization?.countryCode
+);
+
+const getBusinessTaxIdentityRaw = (
     tenantInfo = {}
 ) => {
     const config =
